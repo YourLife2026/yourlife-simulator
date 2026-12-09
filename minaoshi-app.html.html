@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>YourLife 家計見直しシミュレーター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c2736;--sub:#5b6878;--paper:#f6f8fb;--card:#fff;--line:#d9e1ea;--brand:#2563eb;--brand-soft:#e8effd;--err:#c02626;
+--m:#9a5b00;--m-soft:#fff1d6;--k:#0e6e70;--k-soft:#dff3f3;--f:#1d4fd0;--f-soft:#e6ecfd;color-scheme:light;box-sizing:border-box;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:16px;line-height:1.75;font-feature-settings:"palt" 1}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+.brand{color:var(--brand);font-weight:700;font-size:14px}h1{font-size:24px;margin:6px 0 4px;line-height:1.4}
+.lead{color:var(--sub);font-size:14px;margin:0 0 14px}
+.prog{display:flex;gap:4px;margin-bottom:14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 4px}.d{color:var(--sub);font-size:13px;margin:0 0 14px}
+.sec{font-weight:700;font-size:15px;margin:18px 0 8px;padding-left:8px;border-left:4px solid var(--brand)}
+.f{margin-bottom:12px}.f>label,.f>.lb{display:block;font-weight:500;font-size:14px;margin-bottom:4px}
+.req{color:var(--err);font-size:11px;margin-left:4px}.opt{color:var(--sub);font-size:11px;margin-left:4px}
+input[type=text],input[type=email],input[type=number],select{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);min-height:44px}
+input:focus,select:focus{outline:3px solid rgba(37,99,235,.25);border-color:var(--brand)}
+.row{display:flex;gap:8px;align-items:center}.row span{flex:none;color:var(--sub);font-size:14px}
+.radios{display:grid;gap:6px}.radio{position:relative}.radio input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.radio span{display:block;border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;font-size:15px}
+.radio input:checked+span{border-color:var(--brand);background:var(--brand-soft)}.radio input:focus-visible+span{outline:3px solid rgba(37,99,235,.35)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:6px;cursor:pointer}.chk input{width:18px;height:18px;margin-top:3px;accent-color:var(--brand)}
+.hint{font-size:12.5px;color:var(--sub);margin-top:4px;line-height:1.6}.guide{background:var(--brand-soft);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.enebtn{display:block;text-align:center;background:#e86f00;color:#fff;font-weight:700;font-size:17px;text-decoration:none;border-radius:10px;padding:14px 10px;box-shadow:0 3px 0 #b55400}.enebtn:active{transform:translateY(2px);box-shadow:0 1px 0 #b55400}.enenote{font-size:12.5px;color:var(--sub);margin:8px 0 10px;line-height:1.6}
+.howto{border:1px solid #e4007f;border-radius:10px;margin:0 0 12px;background:#fff}.howto summary{cursor:pointer;padding:10px 12px;font-weight:700;color:#c4006d;font-size:14px}.howto .in{padding:0 12px 12px}.howto ol{margin:0;padding-left:1.3em}.howto li{margin:0 0 14px;font-size:13.5px;line-height:1.6}.howto img{display:block;width:100%;max-width:360px;margin-top:6px;border:1px solid #ddd;border-radius:8px}.howto .tip{font-size:12.5px;color:var(--sub);margin:0}
+.err{display:none;color:var(--err);font-size:12.5px;margin-top:4px}.bad .err{display:block}.bad input,.bad select{border-color:var(--err)}
+.hide{display:none!important}
+.nav{display:flex;gap:10px}.btn{flex:1;font:inherit;font-weight:700;font-size:16px;border-radius:10px;padding:13px;cursor:pointer;border:2px solid var(--brand);background:var(--brand);color:#fff}
+.btn.g{background:#fff;color:var(--brand)}.btn:disabled{opacity:.6;cursor:wait}
+.box{border-radius:12px;padding:12px 14px;margin-bottom:8px}.box .l{font-size:13px;font-weight:700}.box .v{font-size:28px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}.box .s{font-size:12px;color:var(--sub)}
+.mam{background:var(--m-soft)}.mam .l{color:var(--m)}.kas{background:var(--k-soft)}.kas .l{color:var(--k)}.fuy{background:var(--f-soft)}.fuy .l{color:var(--f)}
+.total{background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px}.total .l{font-size:13px;color:#c9d4e2}.total .v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.list{width:100%;border-collapse:collapse;font-size:14px}.list td{border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:top}.list .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.list .nt{font-size:12px;color:var(--sub)}
+.steps li{margin-bottom:8px;font-size:14px}.steps .t{font-size:13px;color:var(--sub)}
+.demo{background:#fff8d6;color:#6b5400;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.msg{color:var(--err);font-size:14px;margin-top:10px}.note{font-size:11.5px;color:var(--sub);margin-top:14px;line-height:1.7}
+.hp{position:absolute;left:-9999px}
+.steplabel{font-size:13px;font-weight:700;color:var(--brand);margin:-6px 0 10px}
+.flow{margin:0;padding-left:1.4em}.flow li{font-size:14.5px;margin-bottom:4px}.flow .t{font-size:12.5px;color:var(--sub)}
+.prep{margin:0;padding-left:1.2em}.prep li{font-size:14px;margin-bottom:3px}
+.goalbox{background:var(--brand-soft);border-radius:12px;padding:12px 14px;font-size:14.5px;margin-bottom:6px}
+.hero{text-align:center}
+.icons{display:flex;justify-content:center;gap:10px;margin:4px 0 14px}
+.ic span{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--brand-soft);color:var(--brand)}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic b{display:block;font-size:11px;font-weight:500;color:var(--sub);margin-top:3px}
+.ic.e span{background:#fff4d6;color:#a86e00}.ic.g span{background:#ffe8e1;color:#c8401f}.ic.c span{background:var(--k-soft);color:var(--k)}
+.catch{font-size:20px;font-weight:700;line-height:1.5;margin:0 0 6px}.catch .c65{display:block;font-size:15px;color:#1d4fd0;margin-top:6px}.catch small{display:block;font-size:14px;font-weight:500;color:var(--sub);margin-top:4px}
+.chart{display:block;width:100%;max-width:340px;margin:6px auto 4px}
+.termlead{font-size:14.5px;font-weight:700;margin:10px 0 8px;text-align:left}
+.terms{display:grid;gap:7px;margin:0 0 6px}.term{display:flex;gap:10px;align-items:baseline;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.6;text-align:left}
+.term b{flex:none;min-width:4.4em;font-size:16px}.term.m{background:var(--m-soft)}.term.m b{color:var(--m)}.term.k{background:var(--k-soft)}.term.k b{color:var(--k)}
+.term.f{background:var(--f-soft)}.term.f b{color:var(--f)}.term.t{background:var(--ink);color:#fff}.term.t b{color:#ffd27a}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 2px}.chips span{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:500}
+.lead2{font-size:14px;font-weight:700;margin:0 0 10px}
+.list .ref{font-size:12.5px;color:#0c447c;background:#e6f1fb;border-radius:8px;padding:6px 10px;margin-top:6px;line-height:1.55}
+.sendnote{background:var(--m-soft);border:2px solid #e86f00;color:#7a3d00;border-radius:10px;padding:10px 12px;font-weight:700;font-size:14.5px;line-height:1.6;margin:18px 0 4px}
+.total .s{font-size:12px;color:#c9d4e2}
+.pdfbox{background:var(--m-soft);border:2px solid #e86f00;border-radius:12px;padding:14px;margin:10px 0 12px}.pdfbox p{margin:0 0 12px;font-weight:700;color:#7a3d00;font-size:15px;line-height:1.65}
+.nx{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}.nx.goal{border:2px solid var(--f);background:var(--f-soft)}
+.nx h3{margin:0 0 8px;font-size:17px;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nx .no{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-size:14px}
+.nx .amt{font-size:13px;font-weight:700;color:var(--m);background:var(--m-soft);border-radius:999px;padding:1px 10px}
+.nx p{margin:0 0 5px;font-size:14.5px;line-height:1.7}
+.nx.cs{border:2px solid var(--brand)}
+.bookbox{background:var(--brand-soft);border:2px solid var(--brand);border-radius:12px;padding:12px 14px;margin:0 0 14px}.bookbox p{margin:0 0 8px;font-size:14.5px;line-height:1.7}
+.bookbtn{display:block;text-align:center;background:var(--brand);color:#fff;font-weight:700;font-size:17px;text-decoration:none;border-radius:10px;padding:13px 10px;box-shadow:0 3px 0 #1a47b0;margin-top:10px}.bookbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1a47b0}
+.nx .lk{display:block;margin-top:10px;text-align:center;border:2px solid var(--brand);color:var(--brand);background:#fff;border-radius:10px;padding:9px 8px;font-weight:700;font-size:14px;text-decoration:none;line-height:1.5}
+</style></head><body><div class="wrap">
+<div class="brand">YourLife</div><h1>家計見直しシミュレーター</h1>
+<div id="demo" class="demo hide">テストモードです（送信先が未設定のため、保存・PDF・メールは行われません）。</div>
+<div id="loading" class="card">料金表を読み込んでいます…</div>
+<div class="prog hide" id="prog"></div>
+<div class="steplabel hide" id="stepLabel"></div>
+<section class="card hide" id="intro">
+ <div class="hero">
+  <div class="icons" aria-hidden="true">
+   <div class="ic"><span><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></span><b>携帯</b></div>
+   <div class="ic"><span><svg viewBox="0 0 24 24"><path d="M3 9.5a13 13 0 0 1 18 0M6 13a8.5 8.5 0 0 1 12 0M9 16.5a4 4 0 0 1 6 0"/><circle cx="12" cy="19.5" r="0.8"/></svg></span><b>ネット</b></div>
+   <div class="ic e"><span><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2v.1h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></span><b>電気</b></div>
+   <div class="ic g"><span><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1.2-3.6 2.2-4.6.2 1.6 1 2.6 2 3 0-3 .3-5.6.8-8.4z"/></svg></span><b>ガス</b></div>
+   <div class="ic c"><span><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg></span><b>カード</b></div>
+  </div>
+  <p class="catch">毎月の支払いを見直すと、<br>65歳までにいくら得するか<br>がわかります<span class="c65">65歳以上の方は、毎月と1年間で浮く金額がわかります</span><small>浮いたお金をNISAの積立に回すところまで、次にやることもお伝えします</small></p>
+  <svg class="chart" viewBox="0 0 320 156" role="img" aria-label="浮く、もらえる、増えるを合わせたものが得する金額になる図">
+   <rect x="8" y="104" width="40" height="26" rx="4" fill="#f6c77d"/>
+   <text x="58" y="122" text-anchor="middle" font-size="18" font-weight="700" fill="#5b6878">+</text>
+   <rect x="68" y="112" width="40" height="18" rx="4" fill="#8fd3d3"/>
+   <text x="118" y="122" text-anchor="middle" font-size="18" font-weight="700" fill="#5b6878">+</text>
+   <rect x="128" y="84" width="40" height="46" rx="4" fill="#a7bdf6"/>
+   <text x="186" y="104" text-anchor="middle" font-size="22" font-weight="700" fill="#1c2736">=</text>
+   <rect x="204" y="96" width="104" height="34" fill="#f6c77d"/>
+   <rect x="204" y="72" width="104" height="24" fill="#8fd3d3"/>
+   <path d="M204 72V20a6 6 0 0 1 6-6h92a6 6 0 0 1 6 6v52z" fill="#a7bdf6"/>
+   <path d="M204 130V20a6 6 0 0 1 6-6h92a6 6 0 0 1 6 6v110" fill="none" stroke="#1c2736" stroke-width="2.5"/>
+   <line x1="0" y1="130.5" x2="320" y2="130.5" stroke="#d9e1ea"/>
+   <text x="28" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#9a5b00">浮く</text>
+   <text x="88" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#0e6e70">もらえる</text>
+   <text x="148" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4fd0">増える</text>
+   <text x="256" y="151" text-anchor="middle" font-size="18" font-weight="700" fill="#1c2736">得する</text>
+  </svg>
+  <p class="termlead">送信すると、次の4つの金額がわかり、結果のPDFが届きます。</p>
+  <div class="terms">
+   <div class="term m"><b>浮く</b><span>携帯・ネット・電気・ガス・カードの年会費が下がって浮くお金</span></div>
+   <div class="term k"><b>もらえる</b><span>カードのポイントや、ふるさと納税の返礼品</span></div>
+   <div class="term f"><b>増える</b><span>浮いたお金を積み立てて、運用で増える分</span></div>
+   <div class="term t"><b>得する</b><span>この3つを合わせた、65歳までの合計</span></div>
+  </div>
+  <div class="chips"><span>入力は約15分</span><span>スマホでもパソコンでも</span></div>
+ </div>
+ <div class="sec">進み方（全部で7ステップ）</div>
+ <ol class="flow">
+  <li>あなたについて（年齢・性別・お住まい）</li>
+  <li>電気・都市ガス<div class="t">途中で、エネチェンジという比較サイトを別のタブで開いて比べます。比べ終わったら、このページに戻って続きを入力します。</div></li>
+  <li>携帯・インターネット</li>
+  <li>カード・NISA</li>
+  <li>ふるさと納税</li>
+  <li>結果の送り先（お名前・メールアドレス）</li>
+  <li>結果を見て送信<div class="t">送信すると、あなたが次にやることをまとめたPDFがメールで届きます。</div></li>
+ </ol>
+
+<div class="sec">手元に用意するもの</div>
+ <ul class="prep">
+  <li>電気・ガスの検針票か請求書（エネチェンジで比べるときに使います）</li>
+  <li>携帯の請求書かマイページ（毎月の料金とギガ数）</li>
+  <li>インターネットの請求書かマイページ（毎月の料金）</li>
+  <li>クレジットカードの明細かアプリ（年会費と毎月の利用額）</li>
+  <li>NISAをしている方は、証券会社名と毎月の積立額</li>
+  <li>ふるさと納税の上限額（わかる方のみ）</li>
+ </ul>
+ <p class="hint">携帯代、ネット代、カードの年会費は、わからなければ「わからない」を選んで進めます。</p>
+ <div class="guide" style="margin-top:12px">入力した内容は途中で保存されません。最後の「結果を送信する」まで、一度に進めてください。途中でページを閉じたり読み込み直したりすると、最初からになります。</div>
+ <button class="btn" id="start" type="button" style="width:100%">始める</button>
+</section>
+<section class="card step hide" data-s="1">
+ <h2>1. あなたについて</h2><p class="d">結果を計算する期間と、インターネットの料金の計算に使います。</p>
+ <div class="f" id="f-age"><label>年齢<span class="req">必須</span></label><div class="row"><input type="number" id="age" inputmode="numeric" min="18" max="99"><span>歳</span></div><div class="err" id="ageErr">18〜99の数字で入力してください</div></div>
+ <div class="f" id="f-gender"><span class="lb">性別<span class="req">必須</span></span><select id="gender"><option value="">選択してください</option><option>男性</option><option>女性</option><option>回答しない</option></select><div class="err">選んでください</div></div>
+ <div class="f" id="f-house"><span class="lb">お住まいの建物のタイプ（賃貸・持ち家どちらも）<span class="req">必須</span></span><div class="radios"><label class="radio"><input type="radio" name="house" value="戸建て"><span>戸建て</span></label><label class="radio"><input type="radio" name="house" value="マンション"><span>マンション・アパート</span></label></div><div class="err">選んでください</div></div>
+</section>
+
+<section class="card step hide" data-s="2">
+ <h2>2. 電気・都市ガス</h2><p class="d">エネチェンジで比較した結果を書き写してください。</p>
+ <p class="lead2">はじめに、使い方の画像で手順を確認してから、エネチェンジを開いてください。</p>
+<details class="howto"><summary>👀 エネチェンジの使い方を画像でチェック（電気）</summary><div class="in"><ol>
+<li>「電気」を選び、「今のお住まい での切り替え」を押します。<img src="ene_denki_1.jpg" alt="電気を選んで今のお住まいでの切り替えを押す画面" loading="lazy"></li>
+<li>検針票を見ながら、電力会社・プラン名・アンペア数・1か月の電気代を入れ、「結果へ進む」を押します。<img src="ene_denki_2.jpg" alt="電力会社などを入力して結果へ進むを押す画面" loading="lazy"></li>
+<li>「電気代の安い順」を必ず押します。一番上のプラン名と、赤枠の「初年度 電気代 ○円節約」の金額を書き写します。「料金詳細」を開くと出るオレンジの金額（特典金額を含む）は使いません。<img src="ene_denki_3.jpg" alt="電気代の安い順を押して赤枠の金額を見る画面" loading="lazy"></li>
+</ol><p class="tip">画面のデザインが変わっていても、「電気代の安い順」と「初年度 電気代 ○円節約」の2つを探してください。</p></div></details>
+<details class="howto"><summary>👀 エネチェンジの使い方を画像でチェック（都市ガス）</summary><div class="in"><ol>
+<li>エネチェンジの最初の画面で「都市ガス」を選んで進み、郵便番号と1か月のガス代を入れて「この条件で節約額を見る」を押します。<img src="ene_gas_1.jpg" alt="郵便番号とガス代を入れる画面" loading="lazy"></li>
+<li>プランの「料金詳細」を必ず押します。赤枠の金額はキャッシュバックなどを含むため、使いません。<img src="ene_gas_2.jpg" alt="料金詳細を押す画面" loading="lazy"></li>
+<li>表の一番上「ガス代」の行の「現在のプラン」と「切り替え後」の2つの金額を書き写します。表は横にスライドできます。<img src="ene_gas_3.jpg" alt="ガス代の行の2つの金額を見る画面" loading="lazy"></li>
+</ol><p class="tip">画面のデザインが変わっていても、「料金詳細」と「ガス代」の行の2つを探してください。</p></div></details>
+ <div class="guide"><a class="enebtn" href="https://enechange.jp/" target="_blank" rel="noopener">🔍 エネチェンジを開いて比べる ↗</a><p class="enenote">別のタブで開きます。比べ終わったら、このタブに戻ってください。入力した内容はそのまま残っています。</p>電気は結果を<b>「電気代の安い順」</b>に切り替え、赤枠の<b>「初年度 電気代 ○円節約」</b>の金額を使います。キャッシュバックやポイントは含めません。</div>
+ <div class="sec">電気<span class="req">必須</span></div>
+ <div class="f" id="f-elecResult"><div class="radios"><label class="radio"><input type="radio" name="elecResult" value="found"><span>今より安いプランが見つかった</span></label><label class="radio"><input type="radio" name="elecResult" value="current"><span>今のプランが一番安かった</span></label></div><div class="err">選んでください</div></div>
+ <div id="elecFound" class="hide">
+  <div class="f" id="f-elecPlan"><label>選んだプラン名<span class="req">必須</span></label><input type="text" id="elecPlan"><div class="err">入力してください</div></div>
+  <div class="f" id="f-elecSave"><label>赤枠の「初年度 電気代 ○円節約」の金額<span class="req">必須</span></label><div class="row"><input type="number" id="elecSave" inputmode="numeric" min="1"><span>円／年</span></div><div class="err">1以上の数字で入力してください（0円以下なら「今のプランが一番安かった」を選んでください）</div></div>
+ </div>
+ <div class="sec">都市ガス<span class="opt">任意</span></div>
+ <div class="hint" style="margin-bottom:8px">都市ガスの方のみ。結果画面に並び替えがないため、各プランの「料金詳細」の表の<b>「ガス代」の行</b>を使います。加入条件（エネファーム利用など）も確認してください。</div>
+ <div class="f"><div class="radios"><label class="radio"><input type="radio" name="gasResult" value="skip" checked><span>入力しない（都市ガスではない／今回は見直さない）</span></label><label class="radio"><input type="radio" name="gasResult" value="found"><span>今より安いプランが見つかった</span></label><label class="radio"><input type="radio" name="gasResult" value="current"><span>今のプランが一番安かった</span></label></div></div>
+ <div id="gasFound" class="hide">
+  <div class="f" id="f-gasPlan"><label>選んだプラン名<span class="req">必須</span></label><input type="text" id="gasPlan"><div class="err">入力してください</div></div>
+  <div class="f" id="f-gasCur"><label>「ガス代」の行の「現在のプラン」<span class="req">必須</span></label><div class="row"><input type="number" id="gasCur" inputmode="numeric"><span>円／年</span></div><div class="err">数字で入力してください</div></div>
+  <div class="f" id="f-gasAfter"><label>「ガス代」の行の「切り替え後」<span class="req">必須</span></label><div class="row"><input type="number" id="gasAfter" inputmode="numeric"><span>円／年</span></div><div class="err">現在より安い金額を入力してください（高い場合は「今のプランが一番安かった」を選んでください）</div></div>
+ </div>
+</section>
+
+<section class="card step hide" data-s="3">
+ <h2>3. 携帯・インターネット</h2><p class="d">今の契約を選ぶだけで、乗り換え先はアプリが選びます。</p>
+ <div class="sec">携帯（メインの1台）</div>
+ <div class="f" id="f-carrier"><label>今の携帯会社<span class="req">必須</span></label><select id="carrier"></select><div class="err">選んでください</div></div>
+ <div class="f hide" id="f-network"><label>使っている電波の会社<span class="req">必須</span></label><select id="network"><option value="">選択してください</option><option>ドコモ</option><option>ソフトバンク</option><option>au</option><option>わからない</option></select><div class="err">選んでください</div></div>
+ <div class="f" id="f-gb"><label>毎月のギガ数<span class="req">必須</span></label><select id="gb"></select><div class="err">選んでください</div></div>
+ <div class="f" id="f-pcost"><label>今の携帯代（月額）<span class="req">必須</span></label><div class="row"><input type="number" id="pcost" inputmode="numeric"><span>円／月</span></div><div class="hint">機種代金の分割払いを除いた金額です。</div><label class="chk"><input type="checkbox" id="pcostNA">わからない</label><div class="err">金額を入力するか「わからない」を選んでください</div></div>
+ <div class="f" id="f-chg"><span class="lb">電波の会社を変えてもいいですか？<span class="req">必須</span></span><div class="radios"><label class="radio"><input type="radio" name="chg" value="変えてもいい"><span>変えてもいい（一番安い会社を提案）</span></label><label class="radio"><input type="radio" name="chg" value="変えたくない"><span>変えたくない（今の電波のまま安くする）</span></label><label class="radio"><input type="radio" name="chg" value="わからない"><span>わからない</span></label></div><div class="hint">電波の会社が変わると、つながりやすい場所が変わることがあります。</div><div class="err">選んでください</div></div>
+ <div class="sec">インターネット</div>
+ <div class="f" id="f-ncost"><label>今のネット代（月額）<span class="req">必須</span></label><div class="row"><input type="number" id="ncost" inputmode="numeric"><span>円／月</span></div><label class="chk"><input type="checkbox" id="ncostNA">わからない</label><div class="hint">使ったデータ量によって月額料金が変わるプランは、比較の対象外としています。</div><div class="err">金額を入力するか「わからない」を選んでください</div></div>
+</section>
+
+<section class="card step hide" data-s="4">
+ <h2>4. カード・NISA</h2><p class="d">カードのポイントでもらえる金額の計算に使います。</p>
+ <div class="sec">メインのクレジットカード</div>
+ <div class="f" id="f-ccard"><label>今のメインカード<span class="req">必須</span></label><select id="ccard"></select><div class="err">選んでください</div></div>
+ <div class="f hide" id="f-crate"><label>そのカードの還元率<span class="req">必須</span></label><div class="row"><input type="number" id="crate" step="0.1" inputmode="decimal"><span>%</span></div><div class="hint">わからない場合は 0.5 と入力してください。</div><div class="err">数字で入力してください</div></div>
+ <div class="f" id="f-cfee"><label>今のカードの年会費（ほかのカードも含めた合計）<span class="req">必須</span></label><div class="row"><input type="number" id="cfee" inputmode="numeric"><span>円／年</span></div><label class="chk"><input type="checkbox" id="cfeeNA">わからない</label><div class="hint">無料なら0円。</div><div class="err">金額を入力するか「わからない」を選んでください</div></div>
+ <div class="f" id="f-spend"><label>毎月のカード利用額（すべてのカードの合計・目安）<span class="req">必須</span></label><div class="row"><input type="number" id="spend" inputmode="numeric"><span>円／月</span></div><div class="hint">クレカ積立の分は除きます。</div><div class="err">数字で入力してください</div></div>
+ <div class="sec">NISA</div>
+ <div class="f" id="f-nisa"><div class="radios"><label class="radio"><input type="radio" name="nisa" value="積み立てている"><span>NISA口座があり、積み立てている</span></label><label class="radio"><input type="radio" name="nisa" value="積み立てていない"><span>NISA口座はあるが、まだ積み立てていない</span></label><label class="radio"><input type="radio" name="nisa" value="口座なし"><span>NISA口座を持っていない</span></label></div><div class="err">選んでください</div></div>
+ <div class="f hide" id="f-broker"><label>NISA口座の証券会社<span class="req">必須</span></label><select id="broker"></select><div class="err">選んでください</div></div>
+ <div class="f hide" id="f-tcard"><label>積立に使っている支払い方法<span class="req">必須</span></label><select id="tcard"></select><div class="err">選んでください</div></div>
+ <div class="f hide" id="f-tmon"><label>毎月の積立額<span class="req">必須</span></label><div class="row"><input type="number" id="tmon" inputmode="numeric"><span>円／月</span></div><div class="err">数字で入力してください</div></div>
+</section>
+
+<section class="card step hide" data-s="5">
+ <h2>5. ふるさと納税</h2>
+ <div class="f" id="f-furu"><div class="radios"><label class="radio"><input type="radio" name="furu" value="している"><span>している</span></label><label class="radio"><input type="radio" name="furu" value="していない"><span>していない</span></label></div><div class="err">選んでください</div></div>
+ <div class="f hide" id="f-flim"><label>ふるさと納税の上限額<span class="opt">任意</span></label><div class="row"><input type="number" id="flim" inputmode="numeric"><span>円／年</span></div><div class="hint">わかる方のみ。ふるさと納税サイトのシミュレーションや、お住まいの市区町村で確認できます。入力しない場合は計算に含めません。</div></div>
+</section>
+
+<section class="card step hide" data-s="6">
+ <h2>6. 結果の送り先</h2><p class="d">結果のPDFをお送りする先です。</p>
+ <div class="f" id="f-name"><label>お名前<span class="req">必須</span></label><input type="text" id="name" autocomplete="name" placeholder="例：山田太郎"><p class="hint">姓と名の間は空けずに入力してください</p><div class="err">入力してください</div></div>
+ <div class="f" id="f-email"><label>メールアドレス<span class="req">必須</span></label><input type="email" id="email" autocomplete="email"><div class="err">メールアドレスの形式で入力してください</div></div>
+ <div class="f" id="f-email2"><label>メールアドレス（確認のためもう一度）<span class="req">必須</span></label><input type="email" id="email2" autocomplete="off"><div class="err">上と同じメールアドレスを入力してください</div></div>
+</section>
+
+<section class="card step hide" data-s="7">
+ <h2>7. あなたの見直し効果</h2><p class="d" id="rlead"></p>
+ <div class="box mam"><div class="l" id="lUku">固定費の見直しで浮く金額</div><div class="v" id="vUku"></div><div class="s" id="sUku"></div></div>
+ <div class="box kas"><div class="l" id="lKas">カードのポイントや返礼品でもらえる金額</div><div class="v" id="vKas"></div><div class="s" id="sKas"></div></div>
+ <div class="box fuy" id="boxFuy"><div class="l">浮いたお金を運用して増える金額</div><div class="v" id="vFuy"></div><div class="s" id="sFuy"></div></div>
+ <div class="total"><div class="l" id="lTok">見直しを実践することでこれから得する金額</div><div class="v" id="vTok"></div><div class="s" id="sTok"></div></div>
+ <div id="netChoice" class="f hide" style="margin-top:14px"><span class="lb">インターネットの候補を選んでください</span><div class="radios"><label class="radio"><input type="radio" name="netc" value="大手" checked><span id="netBig"></span></label><label class="radio"><input type="radio" name="netc" value="安さ重視"><span id="netCheap"></span></label></div></div>
+ <div class="sec">内訳（年あたり）</div><table class="list" id="rows"></table>
+ <div class="sendnote">「結果を送信する」を押すと、あなたが次にやることをまとめたPDFが届きます。次にやることは、送信したあとの画面にも表示されます。</div>
+ <div class="sec">結果を送る</div>
+ <label class="chk"><input type="checkbox" id="consult">浮いたお金の活かし方を、担当コンサルタントに相談したい</label>
+ <p class="hint hide" id="consultNote" style="margin-left:26px;color:var(--brand);font-weight:700;font-size:14px">送信したあとの画面で、面談の日程を選べます。</p>
+ <div class="f" id="f-agree" style="margin-top:8px"><div class="hint" style="background:var(--paper);padding:10px;border-radius:8px">入力いただいた情報は、YourLife株式会社が保管し、資産形成に関するご提案やご連絡のために利用します。結果のPDFを入力いただいたメールアドレスにお送りします。<a href="https://your-life.co.jp/privacypolicy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意のうえ送信してください。</div><label class="chk"><input type="checkbox" id="agree">上記に同意します<span class="req">必須</span></label><div class="err">送信するには同意が必要です</div></div>
+ <div class="hp" aria-hidden="true"><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+ <p class="note">料金や使用量が今のまま続いた場合の見込みです。運用利回りは年7%（為替の影響を除いた株式指数の長期実績を下回る控えめな水準）を使用しています。将来の運用成果を保証するものではありません。ポイントは1ポイント＝1円として計算しています。</p>
+</section>
+
+<section class="card hide" id="done">
+ <h2>結果を送信しました</h2>
+ <div class="pdfbox"><p>PDFには、項目ごとの内訳と、これからの進め方をくわしく載せています。必ずダウンロードして、手元に保存してください。</p><button class="btn" id="dl" type="button" style="width:100%">結果のPDFをダウンロード</button></div>
+ <p style="font-size:14px">結果のPDFを、入力いただいたメールアドレスにお送りしました。届かない場合は迷惑メールのフォルダもご確認ください。上のボタンでダウンロードできない場合も、メールのPDFからご確認いただけます。</p>
+ <div class="bookbox hide" id="bookTop"><p id="bookLead"></p><a class="bookbtn" id="bookTopBtn" href="#" target="_blank" rel="noopener"></a></div>
+ <div class="sec">次にやること</div><p class="hint" style="margin-top:0">各社の料金や契約条件、手続きの詳細は、それぞれの会社に直接お問い合わせください。</p>
+ <div id="doneNext"></div>
+ <button class="btn g" id="restart" type="button" style="width:100%;margin-top:10px">最初に戻る</button>
+ <p class="note">「最初に戻る」を押すと、入力した内容は消えて「はじめに」のページに戻ります。内容を変えてもう一度確かめたいときや、ご家族の分を入力するときにお使いください。新しい結果も保存されます。</p>
+</section>
+
+<div class="nav hide" id="nav"><button class="btn g" id="prev" type="button">戻る</button><button class="btn" id="next" type="button">次へ</button></div>
+<div class="msg" id="msg"></div>
+</div>
+<script>
+/* 見直しシミュレーター 計算エンジン（画面と受信用スクリプトで共通） */
+var MinaoshiCalc = (function () {
+  function n(v) { if (v === null || v === undefined || v === "") return null; var x = Number(v); return isFinite(x) ? x : null; } // 空欄・「わからない」は null のまま扱う
+
+  // 携帯：ギガ数を満たすプランの最安（network 指定時はその電波のみ）
+  function bestPhone(M, cap, network) {
+    if (cap == null) return null;
+    var c = M.phone.filter(function (p) { return p.gb >= cap && (!network || p.network === network); });
+    c.sort(function (a, b) { return a.price - b.price; });
+    return c[0] || null;
+  }
+  function phone(M, inp) {
+    var b = M.gbBuckets.filter(function (x) { return x.label === inp.gb; })[0];
+    var cap = b ? b.cap : null, curNet = M.phoneCurrent[inp.carrier] === "選択" ? inp.network : M.phoneCurrent[inp.carrier];
+    var cost = n(inp.cost), res = { known: cost != null };
+    function pack(p) {
+      if (!p || cost == null) return { plan: p, monthly: 0, status: cost == null ? "不明" : "見直し不要" };
+      var s = cost - p.price; return s > 0 ? { plan: p, monthly: s, status: "提案" } : { plan: p, monthly: 0, status: "見直し不要" };
+    }
+    res.change = pack(bestPhone(M, cap, null));
+    res.keep = pack(curNet && curNet !== "わからない" ? bestPhone(M, cap, curNet) : null);
+    var st = M.phone.filter(function (p) { return cap != null && p.gb >= cap && p.store; }).sort(function (a, b) { return a.price - b.price; })[0];
+    res.storeOption = st || null;
+    var pick = inp.changeNetwork === "変えたくない" ? res.keep : res.change;
+    if (inp.changeNetwork === "わからない") pick = res.keep.monthly <= res.change.monthly ? res.keep : res.change; // 控えめな方
+    res.chosen = pick; res.annual = pick.monthly * 12; return res;
+  }
+
+  // ネット：大手の最安と安さ重視（大手より安い場合のみ）
+  function net(M, inp, phoneCompany) {
+    var cost = n(inp.cost), house = inp.house;
+    var big = M.net.filter(function (x) { return x.cls === "大手" && x.house === house && (!x.ahamoOnly || phoneCompany === "ahamo"); })
+      .sort(function (a, b) { return a.price - b.price; })[0];
+    var cheap = M.net.filter(function (x) { return x.cls === "安さ重視" && x.house === house; }).sort(function (a, b) { return a.price - b.price; })[0];
+    if (cheap && big && cheap.price >= big.price) cheap = null;
+    function pack(c) { if (!c || cost == null) return { line: c, monthly: 0 }; var s = cost - c.price; return { line: c, monthly: s > 0 ? s : 0 }; }
+    var r = { known: cost != null, big: pack(big), cheap: cheap ? pack(cheap) : null };
+    r.chosen = (inp.choice === "安さ重視" && r.cheap) ? r.cheap : r.big;
+    r.annual = r.chosen.monthly * 12; return r;
+  }
+
+  // カード：メイン（年間ポイント・年会費）
+  function mainPts(card, annual) {
+    var p = Math.floor(annual * card.rate);
+    if (card.bonusAt && annual >= card.bonusAt) p += card.bonus;
+    var fee = card.feeFreeAt && annual >= card.feeFreeAt ? 0 : card.fee;
+    return { points: p, fee: fee };
+  }
+  // 積立：月の積立額と、そのカードでの年間ショッピング額から年間ポイント
+  function tsumiPts(rule, monthly, annualShop) {
+    var m = Math.min(Math.max(monthly, 0), rule.maxMonthly);
+    if (rule.rule === "flat") return Math.floor(m * rule.rate) * 12;
+    if (rule.rule === "usageTier") {
+      var t = rule.tiers.filter(function (x) { return annualShop >= x.minAnnual; })[0];
+      return Math.floor(m * (t ? t.rate : 0)) * 12;
+    }
+    if (rule.rule === "monex") {
+      var monthShop = annualShop / 12, lv = monthShop >= rule.shopLevels[0] ? 0 : (monthShop >= rule.shopLevels[1] ? 1 : 2);
+      var pts = 0, prev = 0;
+      rule.bands.forEach(function (b) { var part = Math.max(0, Math.min(m, b.upTo) - prev); pts += part * b.rates[lv]; prev = b.upTo; });
+      return Math.floor(pts) * 12;
+    }
+    return 0;
+  }
+
+  // 推奨カード（12月改修）：証券会社に合わせたカードを1枚、金額つきで示す
+  var REF_CARD = "リクルートカード";             // 4社以外の証券会社の方に推奨するカード
+  var NO_ACCOUNT = ["SBI証券", "楽天証券"];      // 証券口座がない方に並べる2つの組み合わせ
+  // 積立カードの行から、そのカードで買い物をしたときの条件（還元率・年会費）を取り出す
+  function cardSpec(M, t) {
+    if (t.shop && t.shop.mainCard) { var a = M.mainCards.filter(function (c) { return c.name === t.shop.mainCard; })[0]; if (a) return a; }
+    var b = M.mainCards.filter(function (c) { return c.name === t.card; })[0]; if (b) return b;
+    if (t.shop && t.shop.rate != null) return { name: t.card, rate: Number(t.shop.rate), fee: Number(t.shop.fee) || 0 };
+    return null;
+  }
+  // 証券会社に合わせた積立カードを1つ選ぶ。年会費が無料になる条件のあるカード（ゴールド（NL））は、
+  // 積立を除いた年間利用額がその条件（100万円）以上のときだけ選ぶ
+  function pickT(M, broker, S) {
+    var list = M.tsumitate.filter(function (t) { return t.broker === broker && cardSpec(M, t); });
+    var gold = list.filter(function (t) { return cardSpec(M, t).feeFreeAt; })[0];
+    var rest = list.filter(function (t) { return t !== gold; });
+    if (gold && S >= cardSpec(M, gold).feeFreeAt) return gold;
+    return rest[0] || gold || null;
+  }
+  // 買い物も積立も同じカード1枚にまとめた場合
+  function combo(M, t, S, base) {
+    var mc = cardSpec(M, t), mp = mainPts(mc, S), tp = tsumiPts(t, base, S);
+    return { main: mc, t: t, mainPts: mp.points, fee: mp.fee, tPts: tp, total: mp.points - mp.fee + tp };
+  }
+
+  function cards(M, inp, mamoruMonthly) {
+    var S = Math.max(n(inp.monthlySpend) || 0, 0) * 12;                          // 積立を除いた年間のカード利用額
+    var curFee = n(inp.curFee); curFee = curFee == null ? 0 : curFee;              // わからない＝0円（控えめ）
+    var curMain = M.mainCards.filter(function (c) { return c.name === inp.curCard; })[0];
+    var curRate = curMain ? null : n(inp.curRate);
+    var curMainPts = curMain ? mainPts(curMain, S).points : Math.floor(S * ((curRate || 0) / 100));
+    // 積立の土台：今の積立額（なしの場合は浮いた金額）
+    var base = inp.nisa === "積み立てている" ? (n(inp.tsumiMonthly) || 0) : Math.max(mamoruMonthly, 0);
+    var curT = M.tsumitate.filter(function (t) { return t.card === inp.tsumiCard && (inp.nisa === "口座なし" || t.broker === inp.broker); })[0];
+    var curTPts = 0;
+    if (inp.nisa === "積み立てている" && curT) curTPts = tsumiPts(curT, base, curT.card === inp.curCard ? S : Infinity); // 今は条件を満たしている前提（控えめ）
+    var curTotal = curMainPts - curFee + curTPts;
+    // 推奨カード：証券口座なし→2つの組み合わせのうち控えめな方／4社→その証券会社のカード／それ以外→リクルートカード
+    var kind = "", best = null, alts = [];
+    if (inp.nisa === "口座なし") {
+      alts = NO_ACCOUNT.map(function (b) { var t = pickT(M, b, S); return t ? combo(M, t, S, base) : null; }).filter(function (x) { return x; });
+      alts.forEach(function (x) { if (!best || x.total < best.total) best = x; });
+      if (best) kind = "noAccount";
+    } else {
+      var tb = pickT(M, inp.broker, S);
+      if (tb) { best = combo(M, tb, S, base); kind = "broker"; }
+    }
+    if (!best) {
+      var rc = M.mainCards.filter(function (c) { return c.name === REF_CARD; })[0];
+      if (rc) { var rp = mainPts(rc, S); best = { main: rc, t: null, mainPts: rp.points, fee: rp.fee, tPts: 0, total: rp.points - rp.fee }; kind = "outside"; }
+    }
+    var r = { curTotal: curTotal, best: best, kind: kind, alts: alts,
+      brokerOutside: inp.nisa !== "口座なし" && !M.tsumitate.some(function (t) { return t.broker === inp.broker; }) };
+    if (!best || best.total <= curTotal) { r.status = "見直し不要"; r.mamoru = 0; r.kasegu = 0; return r; }
+    r.status = "提案";
+    // 積立カードを変えても得がない場合は「変更なし」と表示し、条件を外れて減る分を説明できるようにする
+    if (best.t && (best.tPts === 0 || best.t.card === inp.tsumiCard)) { r.tsumiChange = false; } else { r.tsumiChange = !!best.t; }
+    r.tsumiLoss = curTPts > best.tPts ? curTPts - best.tPts : 0;
+    r.mamoru = curFee - best.fee;                               // 年会費の差（守る）
+    r.kaseguMain = best.mainPts - curMainPts;                   // ポイント差（稼ぐ）
+    r.kaseguT = best.tPts - curTPts;
+    r.kasegu = r.kaseguMain + r.kaseguT;
+    return r;
+  }
+
+  function fv(monthly, years, rate) {
+    if (monthly <= 0 || years <= 0) return 0;
+    var r = rate / 12, k = years * 12; return monthly * (Math.pow(1 + r, k) - 1) / r;
+  }
+
+  function run(M, inp) {
+    var senior = inp.age >= M.settings.targetAge; // 65歳以上の方は1年分だけ計算し、運用で増える金額は出さない
+    var years = senior ? 1 : M.settings.targetAge - inp.age;
+    var elec = Math.max(n(inp.elecSave) || 0, 0);
+    var gas = inp.gasCur != null && inp.gasAfter != null ? Math.max(inp.gasCur - inp.gasAfter, 0) : 0;
+    var ph = phone(M, inp.phone);
+    var nt = net(M, inp.net, ph.chosen.plan && ph.chosen.status === "提案" ? ph.chosen.plan.company : inp.phone.carrier);
+    var mamoruBeforeCard = elec + gas + ph.annual + nt.annual;
+    var cd = cards(M, inp.card, mamoruBeforeCard / 12);
+    var furu = (inp.furusato === "していない" && n(inp.furusatoLimit) > 0) ? Math.max(Math.floor(inp.furusatoLimit * 0.3 - 2000), 0) : 0;
+    var mamoru = mamoruBeforeCard + cd.mamoru, kasegu = cd.kasegu + furu;
+    var total = mamoru + kasegu, inv = total - furu, F = fv(inv / 12, years, M.settings.rate); // ふるさと納税（返礼品）は現金で残らないため積立・運用からは外す
+    var items = [
+      { key: "電気", annual: elec }, { key: "都市ガス", annual: gas }, { key: "携帯", annual: ph.annual },
+      { key: "インターネット", annual: nt.annual }, { key: "メインカード", annual: (cd.mamoru || 0) + (cd.kaseguMain || 0) },
+      { key: "積立カード", annual: cd.kaseguT || 0 }, { key: "ふるさと納税", annual: furu }];
+    // メインカードは、金額が増えなくても推奨カードに変える場合は出す（積立のポイントの条件に、そのカードでの買い物が必要なため）
+    var cardChange = cd.status === "提案" && cd.best && cd.best.main.name !== inp.card.curCard;
+    var next = items.filter(function (x) { return x.annual > 0 || (x.key === "メインカード" && cardChange); })
+      .sort(function (a, b) { return (M.ease[a.key] || 99) - (M.ease[b.key] || 99); });
+    return { years: years, elec: elec, gas: gas, phone: ph, net: nt, card: cd, furusato: furu,
+      mamoruAnnual: mamoru, kaseguAnnual: kasegu,
+      uku: Math.round(mamoru * years), kasegu: Math.round(kasegu * years),
+      fuyasu: senior ? 0 : Math.round(F - inv * years), next: next, invMonthly: inv / 12, senior: senior,
+      tokusuru: Math.round(mamoru * years) + Math.round(kasegu * years) + (senior ? 0 : Math.round(F - inv * years)) };
+  }
+  return { run: run, tsumiPts: tsumiPts, mainPts: mainPts, fv: fv, REF_CARD: REF_CARD, NO_ACCOUNT: NO_ACCOUNT };
+})();
+
+
+/* 結果レポート（PDF）・メール・「次にやること」の文面。画面と受信用スクリプトで共通 */
+var MinaoshiReport = (function () {
+  function yen(n) { n = Math.round(n || 0); return (n < 0 ? "−" : "") + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "円"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var COMMON = "各社の料金や契約条件、手続きの詳細は、それぞれの会社に直接お問い合わせください。";
+  var OUTSIDE = "お使いの証券会社は、このシミュレーターの計算の対象外のため、積立のポイントは計算に含めていません。お使いの証券会社のサイトで『クレカ積立』に対応しているかを確認してみましょう。対応していれば、毎月の積立でポイントがもらえる場合があります。証券会社選びも含めて見直したい方は、面談の際にお気軽にご相談ください。";
+
+  // 推奨カードの条件（12月改修。郡司さん確認済み）。数字を変えたら、下の早見表の確認日も直す
+  var REF_CARD = "リクルートカード";
+  var SMBC = "積立の分とスマホ決済へのチャージは利用額に数えません。Oliveを使うと上乗せがあります。";
+  var CARD_COND = {
+    "三井住友カード（NL）": "積立のポイントは年間の利用額で変わります（10万円以上0.5%、10万円未満なし）。" + SMBC,
+    "三井住友カード ゴールド（NL）": "年会費5,500円（年100万円以上使うと翌年から無料、毎年10,000ポイント）。積立のポイントは年間の利用額で変わります（100万円以上1.0%、10万円以上0.75%、10万円未満なし）。" + SMBC,
+    "楽天カード": "積立のポイントは利用額に関係なく0.5%（手数料の低い投資信託の場合。投資信託やカードの種類で変わります）。",
+    "マネックスカード": "積立のポイントは毎月の買い物の額で変わります（月1万円未満なし）。",
+    "au PAYカード": "積立のポイントは利用額に関係なく0.5%。",
+    "リクルートカード": "年会費無料、買い物の還元率1.2%。"
+  };
+  var NO_ACCOUNT_TEXT = "楽天市場など楽天のサービスをよく使う方は、楽天証券と楽天カードの組み合わせがおすすめです。コンビニや飲食店などで三井住友カードやVポイントをよく使う方は、SBI証券と三井住友カードの組み合わせがおすすめです。普段よく使うポイントに合わせると、貯まったポイントを無駄なく使えます。";
+  function cardCond(name) { return CARD_COND[name] || ""; }
+  // 積立は証券会社のカード、日常の買い物はリクルートカードという2枚持ちの紹介（金額には含めない）
+  function twoCard(c) {
+    if (!c || !c.best || !c.best.t || c.best.main.name === REF_CARD) return "";
+    var nm = c.best.main.name;
+    return "積立は" + nm + "、日常の買い物は" + REF_CARD + "（年会費無料、還元率1.2%）にする2枚持ちもできます。" +
+      (c.best.t.rule !== "flat" ? "ただし、" + nm + "はカードの利用額によって積立のポイント" + (c.best.main.feeFreeAt ? "や年会費" : "") + "が変わるため、買い物も" + nm + "にまとめたほうが得になる場合があります。" : "");
+  }
+
+  // 3つの金額の見出しと説明（画面・PDF・メールで同じ言葉を使う）
+  function labels(R, M) {
+    var rate = Math.round(M.settings.rate * 100);
+    if (R.senior) { // 65歳以上の方：1年間と毎月の金額
+      var mo = function (a) { return "毎月約" + yen(a / 12); };
+      return {
+        uku: { t: "固定費の見直しで浮く金額（1年間）", s: "携帯・ネット・電気・ガス・カードの年会費が下がった分（" + mo(R.mamoruAnnual) + "）" },
+        kas: { t: "カードのポイントや返礼品でもらえる金額（1年間）", s: "カードのポイントと、ふるさと納税の返礼品の分（" + mo(R.kaseguAnnual) + "）" },
+        fuy: { t: "", s: "" },
+        tok: { t: "見直しを実践することで1年間に得する金額", s: "浮く ＋ もらえる（" + mo(R.mamoruAnnual + R.kaseguAnnual) + "）" }
+      };
+    }
+    return {
+      uku: { t: "固定費の見直しで浮く金額", s: "携帯・ネット・電気・ガス・カードの年会費が下がった分（毎年" + yen(R.mamoruAnnual) + " × " + R.years + "年）" },
+      kas: { t: "カードのポイントや返礼品でもらえる金額", s: "カードのポイントと、ふるさと納税の返礼品の分（毎年" + yen(R.kaseguAnnual) + " × " + R.years + "年）" },
+      fuy: { t: "浮いたお金を運用して増える金額", s: "浮いたお金とポイントの分を、毎月積み立てて年" + rate + "%で運用した場合" },
+      tok: { t: "見直しを実践することでこれから得する金額", s: "浮く ＋ もらえる ＋ 増える（" + M.settings.targetAge + "歳時点）" }
+    };
+  }
+
+  // 面談の予約（料金マスタの「設定値」シートの「面談予約のURL」。空欄ならボタンを出さない）
+  var BOOK_LABEL = "面談の日程を選ぶ（30分）";
+  var BOOK_LEAD = "担当コンサルタントとの面談は、下のボタンからご都合のよい日時をお選びください。";
+  function booking(M) { var u = String((M.settings && M.settings.bookingUrl) || "").trim(); return /^https:\/\//.test(u) ? u : ""; }
+
+  // 公式サイト（料金マスタの「公式サイト」シート）
+  function link(M, name) { var x = M.links && name ? M.links[name] : null; return x && x.url ? { label: x.label || name, url: x.url } : null; }
+  function links(M, names) {
+    var seen = {};
+    return names.map(function (n) { return link(M, n); }).filter(function (x) { if (!x || seen[x.url]) return false; seen[x.url] = true; return true; });
+  }
+
+  // 携帯：今と同じ会社のプランを提案しているか
+  function samePhone(R, I) { var p = R.phone.chosen; return !!(R.phone.known && p.status === "提案" && p.plan && p.plan.company === I.phone.carrier); }
+
+  // 項目ごとの行（見直し先・年額・補足・参考）
+  function rows(R, I) {
+    var out = [];
+    out.push({ k: "電気", to: R.elec > 0 ? (I.elecPlan || "エネチェンジで選んだプラン") : "今のプランのまま", y: R.elec, note: "", ref: "" });
+    if (I.gasUse) out.push({ k: "都市ガス", to: R.gas > 0 ? (I.gasPlan || "エネチェンジで選んだプラン") : "今のプランのまま", y: R.gas, note: "", ref: "" });
+    var p = R.phone.chosen, same = samePhone(R, I), ch = R.phone.change, kp = R.phone.keep;
+    var showRef = R.phone.known && kp.plan && ch.plan && kp.plan.company !== ch.plan.company && ch.monthly > kp.monthly && I.phone.changeNetwork !== "変えてもいい";
+    out.push({ k: "携帯",
+      to: !R.phone.known ? "金額がわからなかったため計算していません"
+        : (same ? "他社に乗り換えずに、" + p.plan.company + "のままプランやオプションを見直すと、この金額が浮く可能性があります（例：" + p.plan.plan + "）"
+        : (p.status === "提案" ? p.plan.company + " " + p.plan.plan : "今のプランのまま")),
+      y: R.phone.annual,
+      note: same ? "使っているギガ数に合う一番安いプランの料金で計算しています。通話オプションや機種代などは含めていないので、今の契約内容は" + p.plan.company + "でご確認ください。" : "",
+      ref: showRef ? "参考：" + ch.plan.company + "（" + ch.plan.network + "の電波）に変えると、" + (p.monthly > 0 ? "さらに" : "") + "月" + yen(ch.monthly - p.monthly) + "安くなります" : "" });
+    var n = R.net.chosen;
+    out.push({ k: "インターネット", to: !R.net.known ? "金額がわからなかったため計算していません" : (n.monthly > 0 ? n.line.name : "今の回線のまま"), y: R.net.annual,
+      note: R.net.known && R.net.cheap && I.net.choice !== "安さ重視" && R.net.cheap.monthly > R.net.big.monthly ? "安さ重視なら" + R.net.cheap.line.name + "で月" + yen(R.net.cheap.monthly - R.net.big.monthly) + "さらに安くなります" : "", ref: "" });
+    var c = R.card, cn = "";
+    // メインカードの補足：証券口座がない方への2つの組み合わせ → 推奨カードの条件 → 年会費の差
+    if (c.kind === "noAccount" && c.status !== "提案") cn += "NISA口座を開くときは、証券会社とカードを組み合わせて選びましょう。" + NO_ACCOUNT_TEXT;
+    if (c.status === "提案") {
+      if (c.kind === "noAccount") cn += NO_ACCOUNT_TEXT + "金額は、2つのうち控えめなほうの「" + c.best.t.broker + "と" + c.best.main.name + "」で計算しています。";
+      cn += cardCond(c.best.main.name);
+      if (c.mamoru > 0) cn += "年会費" + yen(c.mamoru) + "（今のカードの特典を使っていない場合）を含みます。";
+    }
+    out.push({ k: "メインカード", to: c.status === "提案" ? c.best.main.name : "今のカードのまま", y: (c.mamoru || 0) + (c.kaseguMain || 0), note: cn, ref: "" });
+    // 積立カードの説明：計算に使った積立額（積み立てている人は今の積立額、それ以外は浮いたお金の月額）をそのまま出す
+    var tExp = "";
+    if (!c.brokerOutside && c.status === "提案" && c.tsumiChange && c.kaseguT > 0) {
+      tExp = I.card.nisa === "積み立てている"
+        ? "今の積立（毎月" + yen(Number(I.card.tsumiMonthly) || 0) + "）の支払いを" + c.best.t.card + "に変えると、今より増えるポイントです。"
+        : "浮いたお金（毎月約" + yen((R.elec + R.gas + R.phone.annual + R.net.annual) / 12) + "）を" + c.best.t.broker + "のNISAで積み立て、支払いを" + c.best.t.card + "にすると、もらえるポイントです。";
+    }
+    out.push({ k: "積立カード", to: c.brokerOutside ? "計算の対象外" : (c.status === "提案" && c.tsumiChange ? c.best.t.broker + "／" + c.best.t.card : "今のまま"), y: c.kaseguT || 0,
+      note: tExp + (c.tsumiLoss > 0 ? "メインカードを変えると今の積立カードの条件を外れ、積立のポイントが年" + yen(c.tsumiLoss) + "減ります（差し引き済み）" : ""), ref: "" });
+    out.push({ k: "ふるさと納税", to: I.furusato === "している" ? "ご利用中" : (R.furusato > 0 ? "上限額の範囲で寄付" : "上限額を入力すると計算します"), y: R.furusato,
+      note: R.furusato > 0 ? "返礼品の価値を寄付額の30%とみなした目安で、現金で戻る金額ではありません" : "", ref: "" });
+    return out;
+  }
+
+  function nextSteps(R, I, M, consult) {
+    var txt = {}; (M.nextText || []).forEach(function (x) { txt[x.key] = x.text; });
+    var c = R.card;
+    // 証券口座がない方は、2つの組み合わせの証券会社とカードの公式サイトを両方出す
+    var tNames = c.kind === "noAccount" ? [].concat.apply([], c.alts.map(function (a) { return [a.t.broker, a.t.card]; }))
+      : (c.best && c.best.t ? [c.best.t.broker, c.best.t.card] : []);
+    var list = R.next.map(function (x) {
+      var t = txt[x.key] || "", lk = [];
+      if (x.key === "電気" || x.key === "都市ガス") lk = links(M, ["エネチェンジ"]);
+      if (x.key === "携帯") {
+        var pl = R.phone.chosen.plan;
+        if (samePhone(R, I)) t = pl.company + "のマイページや請求書で、今のプランとオプションを確認します。使っているギガ数に合うプラン（例：" + pl.plan + "）や、使っていないオプションがないかを見直しましょう。プラン変更の条件や手続きの詳細は、" + pl.company + "に直接ご確認ください。";
+        lk = links(M, [pl && pl.company]);
+      }
+      if (x.key === "インターネット") lk = links(M, [R.net.chosen.line && R.net.chosen.line.name]);
+      if (x.key === "メインカード") { lk = links(M, [c.best && c.best.main.name]); t += twoCard(c); }
+      if (x.key === "積立カード") lk = links(M, tNames);
+      return { k: x.key, y: x.annual, t: t, links: lk };
+    });
+    if (!R.phone.known) list.push({ k: "携帯", y: 0, t: "携帯会社のマイページや請求書で月額（機種代金を除く）を確認して、もう一度入力すると削減額がわかります。", links: [] });
+    if (!R.net.known) list.push({ k: "インターネット", y: 0, t: "請求書やマイページで月額を確認して、もう一度入力すると削減額がわかります。", links: [] });
+    if (c.brokerOutside) list.push({ k: "積立", y: 0, t: OUTSIDE, links: [] });
+    if (I.furusato === "していない" && !(R.furusato > 0)) list.push({ k: "ふるさと納税", y: 0, t: "ふるさと納税サイトのシミュレーションやお住まいの市区町村で上限額を調べて、ふるさと納税を始めてみましょう。", links: [] });
+    // 最後の一歩：浮いたお金とポイントの分を積み立てる（増える金額の前提）
+    var m = Math.floor(R.invMonthly / 100) * 100;
+    if (m >= 100) {
+      var head = "見直しで浮いたお金とポイントの分" + (R.furusato > 0 ? "（ふるさと納税の返礼品は除く）" : "") + "の毎月約" + yen(m) + "を、NISAの積立に回しましょう。", how, gl = [];
+      if (I.card.nisa === "積み立てている") {
+        var cur = Math.max(Number(I.card.tsumiMonthly) || 0, 0);
+        how = cur > 0 ? "今の積立額（毎月" + yen(cur) + "）に上乗せして、毎月約" + yen(cur + m) + "にします。" : "今の積立額に、毎月約" + yen(m) + "を上乗せします。";
+      } else if (I.card.nisa === "積み立てていない") how = "今の証券会社で、毎月約" + yen(m) + "の積立を始めましょう。";
+      else if (c.kind === "noAccount") {
+        how = c.alts.map(function (a) { return a.t.broker; }).join("か") + "（普段よく使うポイントに合わせて選びます）でNISA口座を開設し、毎月約" + yen(m) + "の積立を始めましょう。";
+        gl = links(M, c.alts.map(function (a) { return a.t.broker; }));
+      } else { how = "提案した証券会社でNISA口座を開設し、毎月約" + yen(m) + "の積立を始めましょう。"; gl = c.best && c.best.t ? links(M, [c.best.t.broker]) : []; }
+      list.push({ k: "浮いたお金を積み立てる", y: 0, goal: true, t: head + how + (R.senior ? "" : "「浮いたお金を運用して増える金額」は、この金額を" + M.settings.targetAge + "歳まで積み立てた場合の見込みです。"), links: gl });
+    }
+    // 相談希望の方だけ：最後に「担当コンサルタントに相談する」
+    if (consult && booking(M)) list.push({ k: "担当コンサルタントに相談する", y: 0, consult: true,
+      t: "浮いたお金を毎月いくら、どこで積み立てるかを、担当コンサルタントと一緒に決めます。面談の際は、このPDFをお手元にご用意ください。", links: [], book: booking(M) });
+    return list;
+  }
+
+  var NOTE = function (rate, senior) { return "本レポートは参考値です。電気・ガスはエネチェンジの比較結果をもとに、ポイントやキャッシュバックを除いた金額で計算しています。携帯・インターネット・カードは公式に確認した割引前の基本料金・還元率で計算しています。使ったデータ量によって月額料金が変わるインターネット回線は比較の対象外としています。インターネットはお住まいの建物で利用できるかのご確認が必要です。料金や使用量が今のまま続いた場合の見込みで、実際の削減額を保証するものではありません。" + (senior ? "" : "運用利回りは年" + rate + "%を使用しています。為替の影響を除いた株式指数（S&amp;P500・全世界株式）の長期実績を下回る、控えめな水準として設定しています。将来の運用成果を保証するものではありません。") + "ポイントは1ポイント＝1円として計算しています。"; };
+
+  // 目的別のカードの早見表（PDFの最後のページ）。年に1回見直し、数字を直したら確認日も直す
+  var GUIDE_DATE = "2026年12月9日";
+  function guide(R) {
+    var c = R.card, rec = c.status === "提案" && c.best ? c.best.main.name : "今お使いのカード";
+    var row = function (purpose, card, cond, who) { return "<tr><td class='gp'>" + purpose + "</td><td class='gc'>" + card + "</td><td>" + cond + "</td><td>" + who + "</td></tr>"; };
+    return "<h2 style='page-break-before:always'>目的別のカードの早見表</h2>" +
+      "<div class='s' style='margin-bottom:6px'>" + GUIDE_DATE + "時点の情報です。カードの条件はよく変わるため、申し込む前に各社の公式サイトで最新の条件をご確認ください。マイルとホテルのカードは、このレポートの金額には含めていません。</div>" +
+      "<div class='gtop'>迷ったらポイント重視（推奨カード）のままで大丈夫です。</div>" +
+      "<table class='gd'><tr><th style='width:13%'>目的</th><th style='width:20%'>カード</th><th>年会費と、特典を受ける条件</th><th style='width:30%'>こんな方向け</th></tr>" +
+      row("ポイント重視", "このレポートの推奨カード（" + esc(rec) + "）",
+        c.status === "提案" ? "内訳の「メインカード」の欄をご覧ください。" : "今のカードのままで、見直しは必要ありません。", "迷っている方。まずはここから始めましょう。") +
+      row("マイル重視", "ANAカード（一般カード）<br>JALカード（普通カード）",
+        "ANA：年会費2,200円（初年度無料）。そのままだと1,000円で5マイルです。1,000円で10マイルになる有料コース（年5,500円から6,600円、カード会社によって違います）に申し込むと、1,000円で10マイルになります。入会時と毎年の継続時に1,000マイルが付きます。<br>JAL：年会費2,200円（入会後1年間無料）。そのままだと200円で1マイルです。ショッピングマイル・プレミアム（年4,950円）に入ると、100円で1マイルになります。",
+        "貯めたマイルを年1回以上、特典航空券に交換する予定があり、年間のカード決済額が100万円以上の方。<br>ANAとJALの選び方：住んでいる地域の空港で、よく使う路線が多い航空会社を選びましょう。<div class='s'>100万円は、1マイル約2円で計算した場合の目安です。</div>") +
+      row("ホテル重視", "Marriott Bonvoy アメリカン・エキスプレス・カード",
+        "年会費34,100円。年間250万円以上使うと、毎年の無料宿泊特典（50,000ポイントまでのホテルに1泊）がもらえます。250万円に届かないと無料宿泊特典はもらえず、年会費だけがかかります。",
+        "年間のカード決済額が250万円以上あり、マリオット系列のホテルに年1泊以上泊まりたい方。<div class='s'>さらに決済額が多い方向けに、プレミアム・カード（年会費82,500円、条件は年間400万円以上）もあります。</div>") +
+      "</table>" +
+      "<div class='gtop' style='margin-top:10px'>年会費のかかるカードは、1年後に特典を実際に使ったかを見直しましょう。</div>";
+  }
+
+  function html(R, I, M, meta) {
+  const age = M.settings.targetAge, rate = Math.round(M.settings.rate * 100), L = labels(R, M);
+  const box = (label, color, v, s) => "<table class='bx'><tr><td class='bl' style='border-left:6px solid " + color + "'><div class='lb' style='color:" + color + "'>" + label + "</div><div class='s'>" + s + "</div></td><td class='am'>" + yen(v) + "</td></tr></table>";
+  const tr = rows(R, I).map(r =>
+    "<tr><td class='k'>" + esc(r.k) + "</td><td>" + esc(r.to) + (r.note ? "<div class='s'>" + esc(r.note) + "</div>" : "") + (r.ref ? "<div class='ref'>" + esc(r.ref) + "</div>" : "") + "</td><td class='n'>" + yen(r.y) + "</td></tr>").join('');
+  const bk = meta.consult ? booking(M) : "";
+  // PDFでは背景色が消えることがあるため、白地に青い太字と青い枠で目立たせる（URLの文字も青の太字で載せる）
+  const bkBtn = (u) => "<table class='bk'><tr><td><a href='" + esc(u) + "'><span class='bkt'>" + BOOK_LABEL + " ＞</span></a></td></tr></table><div class='bku'><a href='" + esc(u) + "'><span class='bkt2'>" + esc(u) + "</span></a></div>";
+  const ns = nextSteps(R, I, M, meta.consult).map((x, i) => {
+    const g = x.goal ? " class='goal'" : "";
+    const lk = (x.links || []).map(l => "<div class='lk'>詳細は" + esc(l.label) + "の公式サイトでご確認ください：<a href='" + esc(l.url) + "'>" + esc(l.url) + "</a></div>").join('');
+    return "<tr" + g + "><td class='no'>" + (i + 1) + "</td><td><b>" + esc(x.k) + "</b>" + (x.y > 0 ? "（年" + yen(x.y) + "）" : "") + "<div class='st'>" + esc(x.t) + "</div>" + lk + (x.book ? bkBtn(x.book) : "") + "</td></tr>"; }).join('');
+  return "<html><head><meta charset='UTF-8'><style>" +
+    "@page{size:A4;margin:14mm 15mm}" +
+    "body{font-family:'Noto Sans JP','Noto Sans CJK JP',sans-serif;color:#1c2736;font-size:13pt;line-height:1.5;margin:0}" +
+    "table{width:100%;border-collapse:collapse}.s{font-size:11pt;color:#5b6878;line-height:1.45}" +
+    ".brand{color:#2563eb;font-weight:bold;font-size:11pt}h1{font-size:20pt;margin:0}.meta{text-align:right;vertical-align:bottom;font-size:11pt;color:#5b6878}" +
+    ".bx{margin:8px 0}.bl{padding:4px 0 4px 10px}.lb{font-weight:bold}.am{font-size:24pt;font-weight:bold;text-align:right;white-space:nowrap;vertical-align:middle}" +
+    ".tot{margin-top:12px;border-top:4px solid #1c2736;border-bottom:4px solid #1c2736}.tot td{padding:8px 4px;vertical-align:middle}.tl{font-weight:bold;font-size:14pt}.tv{font-size:33pt;font-weight:bold;text-align:right;white-space:nowrap}" +
+    "h2{font-size:14pt;margin:16px 0 6px;border-left:5px solid #2563eb;padding-left:8px}" +
+    ".list td{border-bottom:1px solid #d9e1ea;padding:5px 4px;vertical-align:top}.k{width:22%;font-weight:bold}.n{width:17%;text-align:right;white-space:nowrap;font-weight:bold}" +
+    ".ref{font-size:11pt;color:#0c447c;background:#e6f1fb;border-radius:4px;padding:3px 6px;margin-top:3px}" +
+    ".steps td{border-bottom:1px solid #d9e1ea;padding:6px 4px;vertical-align:top;page-break-inside:avoid}.steps tr{page-break-inside:avoid}.no{width:5%;color:#2563eb;font-weight:bold}.st{font-size:11.5pt;line-height:1.55}" +
+    ".lk{font-size:10pt;color:#5b6878;margin-top:3px;word-break:break-all}.lk a{color:#2563eb}" +
+    ".bk{width:auto;margin-top:6px}.bk td{border:3px solid #1d4fd0;border-radius:6px;padding:6px 16px}.bk a{text-decoration:none}.bkt{color:#1d4fd0;font-weight:bold;font-size:14pt}" +
+    ".bku{margin-top:4px;word-break:break-all}.bku a{text-decoration:underline;color:#1d4fd0}.bkt2{color:#1d4fd0;font-weight:bold;font-size:10.5pt}" +
+    ".bkbox{margin-top:10px;border:2px solid #1d4fd0;border-radius:6px;padding:7px 10px;page-break-inside:avoid}.bkbox p{margin:0;font-size:11.5pt}" +
+    ".goal td{border-top:2px solid #1d4fd0;border-bottom:2px solid #1d4fd0}.note{font-size:9pt;color:#5b6878;margin-top:12px;line-height:1.5}" +
+    ".gtop{border:2px solid #1d4fd0;border-radius:6px;padding:6px 10px;font-weight:bold;color:#1d4fd0;font-size:12pt}" +
+    ".gd{margin-top:8px;font-size:10.5pt;line-height:1.5}.gd th{background:#e8effd;border:1px solid #b9c8e6;padding:4px;text-align:left;font-size:10.5pt}.gd td{border:1px solid #d9e1ea;padding:5px 6px;vertical-align:top}.gd tr{page-break-inside:avoid}.gd .gp{font-weight:bold;color:#1d4fd0}.gd .gc{font-weight:bold}.gd .s{font-size:9.5pt;margin-top:3px}" +
+    "</style></head><body>" +
+    "<table><tr><td><div class='brand'>YourLife株式会社</div><h1>家計見直し 結果レポート</h1></td><td class='meta'>" + esc(meta.name) + " 様（" + I.age + "歳）<br>作成日：" + esc(meta.date) + "<br>受付ID：" + esc(meta.id) + "</td></tr></table>" +
+    "<p style='margin:12px 0 4px'>今回の見直しを実践した場合に、" + (R.senior ? "1年間" : age + "歳までの" + R.years + "年間") + "で見込める効果です。</p>" +
+    box(L.uku.t, '#9a5b00', R.uku, L.uku.s) +
+    box(L.kas.t, '#0e6e70', R.kasegu, L.kas.s) +
+    (R.senior ? "" : box(L.fuy.t, '#1d4fd0', R.fuyasu, L.fuy.s)) +
+    "<table class='tot'><tr><td><div class='tl'>見直しを実践することで<br>" + (R.senior ? "1年間に" : "これから") + "得する金額</div><div class='s'>" + L.tok.s + "</div></td><td class='tv'>" + yen(R.tokusuru) + "</td></tr></table>" +
+    "<h2>項目ごとの内訳（年あたり）</h2><table class='list'>" + tr + "</table>" +
+    "<h2 style='page-break-before:always'>次にやること</h2>" + (bk ? "<div class='bkbox' style='margin:0 0 10px'><p>" + BOOK_LEAD + "</p>" + bkBtn(bk) + "</div>" : "") + "<div class='s' style='margin-bottom:4px'>" + COMMON + "</div><table class='steps'>" + ns + "</table>" +
+    "<div class='note'>" + NOTE(rate, R.senior) + "</div>" +
+    guide(R) +
+    "</body></html>";
+}
+
+  // 会員さんへのメール（色付きの形）。表示できないメールアプリ向けに文字だけの形も作る
+  function mail(R, I, M, name, consult) {
+    const age = M.settings.targetAge, L = labels(R, M), steps = nextSteps(R, I, M, consult), bk = consult ? booking(M) : "";
+    const bkBtn = (u) => "<div style='margin-top:10px'><a href='" + esc(u) + "' style='display:block;text-align:center;background:#2563eb;color:#fff;font-size:16px;font-weight:bold;text-decoration:none;border-radius:10px;padding:12px 10px'>" + BOOK_LABEL + "</a></div>";
+    const F = "font-family:'Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif;";
+    const amt = (label, sub, v, fg, bg) => "<tr><td style='padding:0 0 8px'><table width='100%' cellpadding='0' cellspacing='0' style='background:" + bg + ";border-radius:10px'><tr><td style='padding:12px 14px'>" +
+      "<div style='font-size:13px;font-weight:bold;color:" + fg + "'>" + label + "</div><div style='font-size:26px;font-weight:bold;color:#1c2736;line-height:1.3'>" + yen(v) + "</div><div style='font-size:12px;color:#5b6878'>" + sub + "</div></td></tr></table></td></tr>";
+    const st = steps.map((s, i) => "<tr><td style='padding:0 0 10px'><table width='100%' cellpadding='0' cellspacing='0' style='border:" + (s.goal ? "2px solid #1d4fd0" : "1px solid #d9e1ea") + ";border-radius:10px;background:#fff'><tr><td style='padding:12px 14px'>" +
+      "<div style='font-size:16px;font-weight:bold;color:#1c2736'><span style='display:inline-block;background:#2563eb;color:#fff;border-radius:12px;padding:0 9px;margin-right:6px;font-size:13px'>" + (i + 1) + "</span>" + esc(s.k) +
+      (s.y > 0 ? "<span style='font-size:13px;color:#9a5b00;margin-left:6px'>年" + yen(s.y) + "</span>" : "") + "</div>" +
+      "<div style='font-size:14px;line-height:1.7;color:#1c2736;margin-top:6px'>" + esc(s.t) + "</div>" +
+      (s.links || []).map(l => "<div style='margin-top:8px'><a href='" + esc(l.url) + "' style='display:inline-block;color:#2563eb;font-size:13px;font-weight:bold;text-decoration:none;border:1px solid #2563eb;border-radius:8px;padding:6px 10px'>詳細は" + esc(l.label) + "の公式サイトでご確認ください ↗</a></div>").join('') +
+      (s.book ? bkBtn(s.book) : "") +
+      "</td></tr></table></td></tr>").join('');
+    const htmlBody = "<div style='background:#f6f8fb;padding:16px 8px;" + F + "'><table width='100%' cellpadding='0' cellspacing='0' style='max-width:600px;margin:0 auto'>" +
+      "<tr><td style='padding:0 4px 12px'><div style='color:#2563eb;font-weight:bold;font-size:13px'>YourLife株式会社</div><div style='font-size:20px;font-weight:bold;color:#1c2736'>家計見直し 結果レポート</div></td></tr>" +
+      "<tr><td style='padding:0 4px 14px;font-size:15px;line-height:1.7;color:#1c2736'>" + esc(name) + " 様<br>家計見直しシミュレーターのご利用ありがとうございます。<br>結果レポート（PDF）を添付いたします。</td></tr>" +
+      "<tr><td style='padding:0 0 14px'><table width='100%' cellpadding='0' cellspacing='0' style='background:#fff1d6;border:2px solid #e86f00;border-radius:10px'><tr><td style='padding:12px 14px;font-size:14px;line-height:1.7;color:#7a3d00;font-weight:bold'>添付のPDFには、項目ごとの内訳と、これからの進め方をくわしく載せています。必ず開いて、手元に保存してください。</td></tr></table></td></tr>" +
+      (bk ? "<tr><td style='padding:0 0 14px'><table width='100%' cellpadding='0' cellspacing='0' style='background:#e8effd;border:2px solid #2563eb;border-radius:10px'><tr><td style='padding:12px 14px;font-size:14px;line-height:1.7;color:#1c2736'>" + BOOK_LEAD + bkBtn(bk) + "</td></tr></table></td></tr>" : "") +
+      "<tr><td style='padding:0 4px 8px;font-size:15px;font-weight:bold;color:#1c2736;border-left:4px solid #2563eb'>&nbsp;あなたの見直し効果（" + (R.senior ? "1年間" : age + "歳までの" + R.years + "年間") + "）</td></tr>" +
+      amt(L.uku.t, L.uku.s, R.uku, "#9a5b00", "#fff1d6") + amt(L.kas.t, L.kas.s, R.kasegu, "#0e6e70", "#dff3f3") + (R.senior ? "" : amt(L.fuy.t, L.fuy.s, R.fuyasu, "#1d4fd0", "#e6ecfd")) +
+      "<tr><td style='padding:0 0 18px'><table width='100%' cellpadding='0' cellspacing='0' style='background:#1c2736;border-radius:10px'><tr><td style='padding:14px 16px'><div style='font-size:13px;color:#c9d4e2'>" + L.tok.t + "</div><div style='font-size:32px;font-weight:bold;color:#fff;line-height:1.3'>" + yen(R.tokusuru) + "</div><div style='font-size:12px;color:#c9d4e2'>" + L.tok.s + "</div></td></tr></table></td></tr>" +
+      "<tr><td style='padding:0 4px 4px;font-size:15px;font-weight:bold;color:#1c2736;border-left:4px solid #2563eb'>&nbsp;次にやること</td></tr>" +
+      "<tr><td style='padding:0 4px 10px;font-size:12px;color:#5b6878'>" + COMMON + "</td></tr>" + st +
+      "<tr><td style='padding:8px 4px 0;font-size:14px;line-height:1.7;color:#1c2736'>浮いたお金の活かし方は、担当コンサルタントとご一緒に考えていきましょう。<br><br>YourLife株式会社</td></tr>" +
+      "</table></div>";
+    const text = name + " 様\n\n家計見直しシミュレーターのご利用ありがとうございます。\n結果レポート（PDF）を添付いたします。\n添付のPDFには、項目ごとの内訳と、これからの進め方をくわしく載せています。必ず開いて、手元に保存してください。\n\n"
+      + (bk ? BOOK_LEAD + "\n" + BOOK_LABEL + "：" + bk + "\n\n" : "")
+      + "■ あなたの見直し効果（" + (R.senior ? "1年間" : age + "歳までの" + R.years + "年間") + "）\n"
+      + L.uku.t + "：" + yen(R.uku) + "\n" + L.kas.t + "：" + yen(R.kasegu) + "\n" + (R.senior ? "" : L.fuy.t + "：" + yen(R.fuyasu) + "\n") + L.tok.t + "：" + yen(R.tokusuru) + "\n\n"
+      + "■ 次にやること\n" + COMMON + "\n\n"
+      + steps.map((s, i) => (i + 1) + ". " + s.k + (s.y > 0 ? "（年" + yen(s.y) + "）" : "") + "\n" + s.t + (s.links || []).map(l => "\n詳細は" + l.label + "の公式サイトでご確認ください：" + l.url).join('') + (s.book ? "\n" + BOOK_LABEL + "：" + s.book : "")).join("\n\n") + "\n\n"
+      + "浮いたお金の活かし方は、担当コンサルタントとご一緒に考えていきましょう。\n\nYourLife株式会社";
+    return { html: htmlBody, text: text };
+  }
+  return { html: html, mail: mail, rows: rows, nextSteps: nextSteps, labels: labels, yen: yen, esc: esc, COMMON: COMMON, booking: booking, BOOK_LABEL: BOOK_LABEL, BOOK_LEAD: BOOK_LEAD, guide: guide, GUIDE_DATE: GUIDE_DATE, cardCond: cardCond, twoCard: twoCard };
+})();
+
+
+const FALLBACK_MASTER={"settings": {"rate": 0.07, "targetAge": 65, "bookingUrl": "https://app.aitemasu.me/u/yourlifecalender/minaoshi30min"}, "gbBuckets": [{"label": "～3GB", "cap": 3}, {"label": "～10GB", "cap": 10}, {"label": "～20GB", "cap": 20}, {"label": "～30GB", "cap": 30}, {"label": "～40GB", "cap": 40}, {"label": "～60GB", "cap": 60}, {"label": "60GB超（～120GB）", "cap": 120}, {"label": "120GB超", "cap": null}], "phone": [{"company": "ahamo", "network": "ドコモ", "plan": "ステップ1（～40GB）", "gb": 40, "price": 3135, "store": false}, {"company": "ahamo", "network": "ドコモ", "plan": "ステップ2（～60GB）", "gb": 60, "price": 4125, "store": false}, {"company": "ahamo", "network": "ドコモ", "plan": "ステップ3（～120GB）", "gb": 120, "price": 5115, "store": false}, {"company": "ワイモバイル", "network": "ソフトバンク", "plan": "シンプル3 S", "gb": 5, "price": 3278, "store": true}, {"company": "ワイモバイル", "network": "ソフトバンク", "plan": "シンプル3 M", "gb": 30, "price": 4378, "store": true}, {"company": "ワイモバイル", "network": "ソフトバンク", "plan": "シンプル3 L", "gb": 35, "price": 5478, "store": true}, {"company": "UQモバイル", "network": "au", "plan": "コミコミプランバリュー", "gb": 35, "price": 3828, "store": true}, {"company": "UQモバイル", "network": "au", "plan": "トクトクプラン2", "gb": 30, "price": 4048, "store": true}], "phoneCurrent": {"ドコモ": "ドコモ", "ソフトバンク": "ソフトバンク", "au": "au", "楽天モバイル": "楽天モバイル", "ahamo": "ドコモ", "ワイモバイル": "ソフトバンク", "UQモバイル": "au", "LINEMO": "ソフトバンク", "povo": "au", "irumo": "ドコモ", "その他の格安SIM": "選択"}, "net": [{"name": "ahamo光 1ギガ", "cls": "大手", "ahamoOnly": true, "house": "マンション", "price": 3630}, {"name": "ahamo光 1ギガ", "cls": "大手", "ahamoOnly": true, "house": "戸建て", "price": 4950}, {"name": "ドコモ光 1ギガ タイプA", "cls": "大手", "ahamoOnly": false, "house": "マンション", "price": 4400}, {"name": "ドコモ光 1ギガ タイプA", "cls": "大手", "ahamoOnly": false, "house": "戸建て", "price": 5720}, {"name": "SoftBank光 1ギガ", "cls": "大手", "ahamoOnly": false, "house": "マンション", "price": 4510}, {"name": "SoftBank光 1ギガ", "cls": "大手", "ahamoOnly": false, "house": "戸建て", "price": 6050}, {"name": "NURO光 One 2ギガ", "cls": "大手", "ahamoOnly": false, "house": "戸建て", "price": 5720}, {"name": "NURO光 2ギガ（マンション）", "cls": "大手", "ahamoOnly": false, "house": "マンション", "price": 4235}, {"name": "auひかりプラス ホーム", "cls": "大手", "ahamoOnly": false, "house": "戸建て", "price": 7348}, {"name": "auひかりプラス マンション", "cls": "大手", "ahamoOnly": false, "house": "マンション", "price": 6270}, {"name": "楽天ひかり", "cls": "大手", "ahamoOnly": false, "house": "マンション", "price": 4180}, {"name": "楽天ひかり", "cls": "大手", "ahamoOnly": false, "house": "戸建て", "price": 5280}, {"name": "enひかり ＋ v6プラス", "cls": "安さ重視", "ahamoOnly": false, "house": "戸建て", "price": 4818}, {"name": "enひかり ＋ v6プラス", "cls": "安さ重視", "ahamoOnly": false, "house": "マンション", "price": 3718}], "mainCards": [{"name": "リクルートカード", "rate": 0.012, "fee": 0}, {"name": "楽天カード", "rate": 0.01, "fee": 0}, {"name": "Amazon Mastercard", "rate": 0.01, "fee": 0}, {"name": "三井住友カード ゴールド（NL）", "rate": 0.005, "fee": 5500, "feeFreeAt": 1000000, "bonusAt": 1000000, "bonus": 10000}], "tsumitate": [{"broker": "SBI証券", "card": "三井住友カード ゴールド（NL）", "rule": "usageTier", "maxMonthly": 100000, "tiers": [{"minAnnual": 1000000, "rate": 0.01}, {"minAnnual": 100000, "rate": 0.0075}, {"minAnnual": 0, "rate": 0}], "shop": {"mainCard": "三井住友カード ゴールド（NL）"}}, {"broker": "SBI証券", "card": "三井住友カード（NL）", "rule": "usageTier", "maxMonthly": 100000, "tiers": [{"minAnnual": 100000, "rate": 0.005}, {"minAnnual": 0, "rate": 0}], "shop": {"rate": 0.005, "fee": 0}}, {"broker": "楽天証券", "card": "楽天カード", "rule": "flat", "rate": 0.005, "maxMonthly": 100000}, {"broker": "三菱UFJ eスマート証券（旧auカブコム証券）", "card": "au PAYカード", "rule": "flat", "rate": 0.005, "maxMonthly": 100000, "shop": {"rate": 0.01, "fee": 0}}, {"broker": "マネックス証券", "card": "マネックスカード", "rule": "monex", "maxMonthly": 100000, "bands": [{"upTo": 50000, "rates": [0.011, 0.0055, 0]}, {"upTo": 70000, "rates": [0.006, 0.003, 0]}, {"upTo": 100000, "rates": [0.002, 0.001, 0]}], "shopLevels": [50000, 10000], "shop": {"rate": 0.01, "fee": 0}}], "ease": {"携帯": 1, "インターネット": 2, "電気": 3, "都市ガス": 4, "メインカード": 5, "積立カード": 6, "ふるさと納税": 7}, "nextText": [{"key": "携帯", "text": "乗り換え先の会社のエリアマップで、ご自宅や職場がつながるか確認してから、オンラインで申し込みます。今の電話番号はそのまま使えるので、申し込みの際に番号の引き継ぎ（MNP）を選んでください。今の携帯会社のメールアドレスは乗り換えると使えなくなる場合があるため、ネットショップや銀行などに登録しているメールアドレスを先に変更しておくと安心です。SIMが届いたら切り替えて完了です。オンラインでの手続きが不安な方は、店舗サポートのあるワイモバイル・UQモバイルも選べます。家族割や光回線とのセット割を使っている方は、乗り換えると割引がなくなる場合があるため、今の携帯会社と乗り換え先の会社に直接ご確認ください。"}, {"key": "インターネット", "text": "乗り換え先の会社のサイトで住所を入力し、お住まいの建物で使えるかを確認してから申し込みます。工事が必要な場合は、立ち会いや工事費がかかることがあります。今の回線の解約のタイミング、違約金、工事費の残りは、今の会社に直接ご確認ください。ahamo光を提案された方は、先に携帯をahamoに乗り換えてから申し込んでください。"}, {"key": "電気", "text": "エネチェンジの結果画面で、選んだプランのボタンを押して申し込みます。ボタンが「お申し込みページへ」ならエネチェンジから、「詳細ページへ」なら電力会社の公式サイトから申し込む形になります。今の電力会社への解約の連絡は原則不要です。申し込みには今の検針票や請求書の情報が必要になるので、手元に用意しておきましょう。プランの条件や手続きの詳細は、乗り換え先の会社に直接ご確認ください。"}, {"key": "都市ガス", "text": "エネチェンジの結果画面で、選んだプランのボタンを押して申し込みます。ボタンが「お申し込みページへ」ならエネチェンジから、「詳細ページへ」ならガス会社の公式サイトから申し込む形になります。申し込みには今の検針票や請求書の情報が必要になるので、手元に用意しておきましょう。エネファームの利用などの加入条件や手続きの詳細は、乗り換え先の会社に直接ご確認ください。"}, {"key": "メインカード", "text": "提案したカードを申し込み、届いたら公共料金や携帯代などの支払い先を順に変更します。カードの条件や手続きの詳細は、カード会社に直接ご確認ください。"}, {"key": "積立カード", "text": "証券会社のサイトで、積立の支払い方法を提案したカードに設定します。変更が反映される月は証券会社によって異なります。ポイントの条件や手続きの詳細は、証券会社とカード会社に直接ご確認ください。"}, {"key": "ふるさと納税", "text": "ふるさと納税サイトから、上限額の範囲で寄付します。寄付のあとは、ワンストップ特例の申請または確定申告が必要です。手続きの詳細は、寄付先の自治体やふるさと納税サイトでご確認ください。"}], "links": {"エネチェンジ": {"label": "エネチェンジ", "url": "https://enechange.jp/"}, "ahamo": {"label": "ahamo", "url": "https://ahamo.com/"}, "ワイモバイル": {"label": "ワイモバイル", "url": "https://www.ymobile.jp/"}, "UQモバイル": {"label": "UQモバイル", "url": "https://www.uqwimax.jp/mobile/plan/"}, "ahamo光 1ギガ": {"label": "ahamo光", "url": "https://www.docomo.ne.jp/internet/hikari/charge/"}, "ドコモ光 1ギガ タイプA": {"label": "ドコモ光", "url": "https://www.docomo.ne.jp/internet/hikari/charge/"}, "SoftBank光 1ギガ": {"label": "SoftBank光", "url": "https://www.softbank.jp/internet/sbhikari/price/"}, "NURO光 One 2ギガ": {"label": "NURO光", "url": "https://www.nuro.jp/"}, "NURO光 2ギガ（マンション）": {"label": "NURO光", "url": "https://www.nuro.jp/hikari/mansion/price/"}, "auひかりプラス ホーム": {"label": "auひかり", "url": "https://www.au.com/internet/auhikari_plus-home/"}, "auひかりプラス マンション": {"label": "auひかり", "url": "https://www.au.com/internet/auhikari_plus-mansion/"}, "楽天ひかり": {"label": "楽天ひかり", "url": "https://network.mobile.rakuten.co.jp/hikari/fee/pricelist/"}, "enひかり ＋ v6プラス": {"label": "enひかり", "url": "https://enhikari.jp/"}, "リクルートカード": {"label": "リクルートカード", "url": "https://www.jcb.co.jp/ordercard/teikei/recruit_tk.html"}, "楽天カード": {"label": "楽天カード", "url": "https://www.rakuten-card.co.jp/"}, "Amazon Mastercard": {"label": "Amazon Mastercard", "url": "https://www.smbc-card.com/nyukai/affiliate/amazon/index.jsp"}, "三井住友カード ゴールド（NL）": {"label": "三井住友カード", "url": "https://www.smbc-card.com/"}, "三井住友カード（NL）": {"label": "三井住友カード", "url": "https://www.smbc-card.com/"}, "マネックスカード": {"label": "マネックスカード", "url": "https://info.monex.co.jp/fund/tsumitate/card-tsumitate/monex-card/apply.html"}, "SBI証券": {"label": "SBI証券", "url": "https://www.sbisec.co.jp/"}, "楽天証券": {"label": "楽天証券", "url": "https://www.rakuten-sec.co.jp/"}, "三菱UFJ eスマート証券（旧auカブコム証券）": {"label": "三菱UFJ eスマート証券", "url": "https://kabu.com/item/fund/creditcard/"}, "マネックス証券": {"label": "マネックス証券", "url": "https://www.monex.co.jp/"}}};
+const CONFIG = {
+  GAS_URL: "https://script.google.com/macros/s/AKfycbwluqBA8qbO7vpR29vNlF44dizbFK8hF9E0ChaPT4t4S5uygc7IFzDpMTBssT0deNWX-w/exec",   // 受信用スクリプト（統合版）のウェブアプリURL。空欄＝テストモード
+};
+const $ = id => document.getElementById(id);
+const val = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || "";
+const num = id => { const v = $(id).value.trim().replace(/[,，円]/g,"").replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)); return v === "" ? null : Number(v); };
+const yen = n => MinaoshiReport.yen(n);
+let M = null, step = 1, lastPdf = null, tried = {}, armed = false;
+const STEP_NAMES = ["あなたについて", "電気・都市ガス", "携帯・インターネット", "カード・NISA", "ふるさと納税", "結果の送り先", "結果を見て送信"];
+const STEPS = 7;
+
+async function loadMaster() {
+  if (!CONFIG.GAS_URL) { $("demo").classList.remove("hide"); return FALLBACK_MASTER; }
+  const r = await fetch(CONFIG.GAS_URL + "?action=master"); const j = await r.json();
+  if (!j.ok) throw new Error(j.error); return j.master;
+}
+function fillSelects() {
+  const opt = (arr, ph) => `<option value="">${ph || "選択してください"}</option>` + arr.map(x => `<option>${x}</option>`).join("");
+  $("carrier").innerHTML = opt(Object.keys(M.phoneCurrent));
+  $("gb").innerHTML = opt(M.gbBuckets.map(b => b.label));
+  $("ccard").innerHTML = opt(M.mainCards.map(c => c.name).concat(["その他のカード", "クレジットカードを使っていない"]));
+  const brokers = [...new Set(M.tsumitate.map(t => t.broker))];
+  $("broker").innerHTML = opt(brokers.concat(["その他の証券会社"]));
+}
+function tcardOptions() {
+  const b = $("broker").value, cards = M.tsumitate.filter(t => t.broker === b).map(t => t.card);
+  $("tcard").innerHTML = `<option value="">選択してください</option>` + cards.concat(["その他のカード", "現金・銀行引き落とし"]).map(x => `<option>${x}</option>`).join("");
+}
+
+function input() {
+  const elec = val("elecResult"), gas = val("gasResult"), nisa = val("nisa");
+  const ccard = $("ccard").value;
+  return {
+    age: num("age"),
+    elecSave: elec === "found" ? num("elecSave") : 0, elecPlan: $("elecPlan").value.trim(),
+    gasUse: gas !== "skip", gasPlan: $("gasPlan").value.trim(),
+    gasCur: gas === "found" ? num("gasCur") : null, gasAfter: gas === "found" ? num("gasAfter") : null,
+    phone: { carrier: $("carrier").value, network: $("network").value, gb: $("gb").value, cost: $("pcostNA").checked ? null : num("pcost"), changeNetwork: val("chg") },
+    net: { house: val("house"), cost: $("ncostNA").checked ? null : num("ncost"), choice: val("netc") || "大手" },
+    card: { curCard: ccard === "クレジットカードを使っていない" ? "その他" : ccard, curRate: ccard === "クレジットカードを使っていない" ? 0 : num("crate"),
+      curFee: $("cfeeNA").checked ? null : num("cfee"), monthlySpend: num("spend") || 0, nisa: nisa,
+      broker: nisa === "口座なし" ? "" : ($("broker").value === "その他の証券会社" ? "その他" : $("broker").value),
+      tsumiCard: nisa === "積み立てている" ? $("tcard").value : "", tsumiMonthly: nisa === "積み立てている" ? num("tmon") : 0 },
+    furusato: val("furu"), furusatoLimit: val("furu") === "していない" ? num("flim") : null
+  };
+}
+
+function toggle() {
+  $("elecFound").classList.toggle("hide", val("elecResult") !== "found");
+  $("gasFound").classList.toggle("hide", val("gasResult") !== "found");
+  $("f-network").classList.toggle("hide", M.phoneCurrent[$("carrier").value] !== "選択");
+  $("pcost").disabled = $("pcostNA").checked; $("ncost").disabled = $("ncostNA").checked; $("cfee").disabled = $("cfeeNA").checked;
+  $("f-crate").classList.toggle("hide", $("ccard").value !== "その他のカード");
+  const nisa = val("nisa");
+  $("f-broker").classList.toggle("hide", !nisa || nisa === "口座なし");
+  $("f-tcard").classList.toggle("hide", nisa !== "積み立てている");
+  $("f-tmon").classList.toggle("hide", nisa !== "積み立てている");
+  $("f-flim").classList.toggle("hide", val("furu") !== "していない");
+  $("consultNote").classList.toggle("hide", !($("consult").checked && MinaoshiReport.booking(M)));
+}
+
+function bad(id, cond) { $(id).classList.toggle("bad", !!cond); return !!cond; }
+function check(s) {
+  let b = false; const I = input();
+  if (s === 1) {
+    b = bad("f-age", !(Number.isInteger(I.age) && I.age >= 18 && I.age <= 99)) | b; b = bad("f-gender", !$("gender").value) | b; b = bad("f-house", !val("house")) | b;
+  }
+  if (s === 2) {
+    b = bad("f-elecResult", !val("elecResult"));
+    if (val("elecResult") === "found") b = bad("f-elecPlan", !I.elecPlan) | bad("f-elecSave", !(I.elecSave > 0)) | b;
+    if (val("gasResult") === "found") b = bad("f-gasPlan", !I.gasPlan) | bad("f-gasCur", !(I.gasCur > 0)) | bad("f-gasAfter", !(I.gasAfter > 0 && I.gasAfter < I.gasCur)) | b;
+  }
+  if (s === 3) {
+    b = bad("f-carrier", !I.phone.carrier) | bad("f-gb", !I.phone.gb) | bad("f-chg", !I.phone.changeNetwork)
+      | bad("f-pcost", !$("pcostNA").checked && !(I.phone.cost >= 0 && I.phone.cost !== null)) | bad("f-ncost", !$("ncostNA").checked && !(I.net.cost >= 0 && I.net.cost !== null));
+    if (M.phoneCurrent[I.phone.carrier] === "選択") b = bad("f-network", !I.phone.network) | b;
+  }
+  if (s === 4) {
+    b = bad("f-ccard", !$("ccard").value) | bad("f-cfee", !$("cfeeNA").checked && !(num("cfee") >= 0 && num("cfee") !== null)) | bad("f-spend", !(num("spend") >= 0 && num("spend") !== null)) | bad("f-nisa", !val("nisa"));
+    if ($("ccard").value === "その他のカード") b = bad("f-crate", !(num("crate") >= 0 && num("crate") !== null)) | b;
+    if (val("nisa") && val("nisa") !== "口座なし") b = bad("f-broker", !$("broker").value) | b;
+    if (val("nisa") === "積み立てている") b = bad("f-tcard", !$("tcard").value) | bad("f-tmon", !(num("tmon") >= 0 && num("tmon") !== null)) | b;
+  }
+  if (s === 5) b = bad("f-furu", !val("furu"));
+  if (s === 6) b = bad("f-name", !$("name").value.trim()) | bad("f-email", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("email").value.trim()))
+      | bad("f-email2", $("email2").value.trim().toLowerCase() !== $("email").value.trim().toLowerCase());
+  return !b;
+}
+
+function result() {
+  const I = input(), R = MinaoshiCalc.run(M, I);
+  $("rlead").textContent = R.senior ? "見直しを実践した場合に、1年間で見込める金額です。" : `${I.age}歳から${M.settings.targetAge}歳までの${R.years}年間で見込める金額です。`;
+  const L = MinaoshiReport.labels(R, M);
+  // 65歳以上の方は1年間の金額だけ（運用で増える金額は出さない）
+  $("lUku").textContent = L.uku.t; $("lKas").textContent = L.kas.t; $("lTok").textContent = L.tok.t;
+  $("boxFuy").classList.toggle("hide", !!R.senior);
+  $("vUku").textContent = yen(R.uku); $("sUku").textContent = L.uku.s;
+  $("vKas").textContent = yen(R.kasegu); $("sKas").textContent = L.kas.s;
+  $("vFuy").textContent = yen(R.fuyasu); $("sFuy").textContent = L.fuy.s;
+  $("vTok").textContent = yen(R.tokusuru); $("sTok").textContent = L.tok.s;
+  const nc = R.net.known && R.net.cheap;
+  $("netChoice").classList.toggle("hide", !nc);
+  if (nc) { $("netBig").textContent = `大手の中で一番安い：${R.net.big.line.name}（月${yen(R.net.big.line.price)}）`; $("netCheap").textContent = `安さ重視：${R.net.cheap.line.name}（月${yen(R.net.cheap.line.price)}）※東日本4世帯未満・西日本6世帯未満の集合住宅は戸建ての料金`; }
+  const E = MinaoshiReport.esc;
+  $("rows").innerHTML = MinaoshiReport.rows(R, I).map(r => `<tr><td><b>${E(r.k)}</b><br>${E(r.to)}${r.note ? `<div class="nt">${E(r.note)}</div>` : ""}${r.ref ? `<div class="ref">${E(r.ref)}</div>` : ""}</td><td class="n">${yen(r.y)}</td></tr>`).join("");
+}
+
+// 完了画面の「次にやること」：項目ごとのカード。文は1文ずつ改行して読みやすくする
+function renderNext(R, I, consult) {
+  const E = MinaoshiReport.esc;
+  $("doneNext").innerHTML = MinaoshiReport.nextSteps(R, I, M, consult).map((s, i) =>
+    `<div class="nx${s.goal ? " goal" : ""}${s.consult ? " cs" : ""}"><h3><span class="no">${i + 1}</span>${E(s.k)}${s.y > 0 ? `<span class="amt">年${yen(s.y)}</span>` : ""}</h3>` +
+    s.t.replace(/。/g, "。\n").split("\n").filter(x => x.trim()).map(x => `<p>${E(x)}</p>`).join("") +
+    (s.links || []).map(l => `<a class="lk" href="${E(l.url)}" target="_blank" rel="noopener">詳細は${E(l.label)}の公式サイトでご確認ください ↗</a>`).join("") +
+    (s.book ? `<a class="bookbtn" href="${E(s.book)}" target="_blank" rel="noopener">${E(MinaoshiReport.BOOK_LABEL)}</a>` : "") + `</div>`).join("");
+}
+// 完了画面の上の「面談の日程を選ぶ（30分）」：相談希望の方で、料金マスタにURLがあるときだけ出す
+function renderBooking(consult) {
+  const u = consult ? MinaoshiReport.booking(M) : "";
+  $("bookTop").classList.toggle("hide", !u);
+  if (!u) return;
+  $("bookLead").textContent = MinaoshiReport.BOOK_LEAD;
+  $("bookTopBtn").href = u; $("bookTopBtn").textContent = MinaoshiReport.BOOK_LABEL;
+}
+
+function show(s) {
+  step = s;
+  document.querySelectorAll(".step").forEach(el => el.classList.toggle("hide", Number(el.dataset.s) !== s));
+  $("prog").innerHTML = Array.from({ length: STEPS }, (_, i) => `<i class="${i < s ? "on" : ""}"></i>`).join("");
+  $("stepLabel").textContent = `ステップ ${s}／${STEPS}　${STEP_NAMES[s - 1]}`;
+  $("prev").style.visibility = s > 1 ? "visible" : "hidden";
+  $("next").textContent = s === STEPS - 1 ? "結果を見る" : (s === STEPS ? "結果を送信する" : "次へ");
+  if (s === STEPS) result();
+  $("msg").textContent = ""; window.scrollTo(0, 0);
+}
+
+async function send() {
+  if (!$("agree").checked) { bad("f-agree", true); return; } bad("f-agree", false);
+  const btn = $("next"); btn.disabled = true; btn.textContent = "送信しています…";
+  const I = input(), R = MinaoshiCalc.run(M, I);
+  const body = { input: I, meta: { name: $("name").value.trim(), email: $("email").value.trim(), gender: $("gender").value, consult: $("consult").checked, agree: true }, website: $("website").value };
+  try {
+    if (CONFIG.GAS_URL) {
+      const r = await fetch(CONFIG.GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error); lastPdf = j;
+    } else { await new Promise(r => setTimeout(r, 600)); lastPdf = null; }
+    document.querySelectorAll(".step").forEach(el => el.classList.add("hide")); $("nav").classList.add("hide"); $("prog").classList.add("hide"); $("stepLabel").classList.add("hide"); armed = false;
+    renderNext(R, I, body.meta.consult); renderBooking(body.meta.consult);
+    $("done").classList.remove("hide"); $("dl").classList.toggle("hide", !lastPdf); window.scrollTo(0, 0);
+  } catch (e) {
+    $("msg").textContent = "送信できませんでした。通信環境を確認して、もう一度お試しください。（" + e.message + "）";
+  } finally { btn.disabled = false; btn.textContent = "結果を送信する"; }
+}
+$("dl").onclick = () => {
+  if (!lastPdf) return; const bin = atob(lastPdf.pdf), a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([a], { type: "application/pdf" })), l = document.createElement("a");
+  l.href = url; l.download = lastPdf.fileName; l.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+$("next").onclick = () => { if (step < STEPS) { if (check(step)) show(step + 1); else { tried[step] = true; $("msg").textContent = "赤く表示された項目を確認してください"; } } else send(); };
+// 一度「次へ」で止まった画面は、入力のたびに確認し直して、直した欄の赤い表示をすぐ消す
+function recheck(e) {
+  if (step < STEPS && tried[step] && check(step)) $("msg").textContent = "";
+  if (e && e.target && e.target.id === "agree" && e.target.checked) bad("f-agree", false);
+}
+$("prev").onclick = () => show(step - 1);
+function startInput() {
+  $("intro").classList.add("hide"); $("prog").classList.remove("hide"); $("stepLabel").classList.remove("hide"); $("nav").classList.remove("hide");
+  armed = true; show(1);
+}
+$("start").onclick = startInput;
+// 最初に戻る：入力をすべて消して「はじめに」へ
+$("restart").onclick = () => {
+  document.querySelectorAll("input, select").forEach(el => {
+    if (el.type === "checkbox") el.checked = false;
+    else if (el.type === "radio") el.checked = el.defaultChecked;
+    else if (el.tagName === "SELECT") el.selectedIndex = 0;
+    else el.value = "";
+  });
+  document.querySelectorAll(".bad").forEach(el => el.classList.remove("bad"));
+  tried = {}; lastPdf = null; armed = false; tcardOptions(); toggle();
+  $("done").classList.add("hide"); $("doneNext").innerHTML = ""; renderBooking(false); $("msg").textContent = ""; $("intro").classList.remove("hide"); window.scrollTo(0, 0);
+};
+// 入力の途中でページを閉じようとしたら確認を出す（送信後と「はじめに」では出さない）
+window.addEventListener("beforeunload", e => { if (armed) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("input", e => { toggle(); recheck(e); if (step === STEPS) result(); });
+document.addEventListener("change", e => { if (e.target.id === "broker") tcardOptions(); toggle(); recheck(e); if (step === STEPS) result(); });
+
+(async () => {
+  try { M = await loadMaster(); fillSelects(); tcardOptions(); toggle(); $("loading").classList.add("hide"); $("intro").classList.remove("hide"); }
+  catch (e) { $("loading").textContent = "料金表を読み込めませんでした。時間をおいて開き直してください。（" + e.message + "）"; }
+})();
+
+</script></body></html>
